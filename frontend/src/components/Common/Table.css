@@ -1,0 +1,80 @@
+.table-wrapper {
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+
+.spm-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.spm-table th {
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 16px;
+  border-bottom: 2px solid var(--border);
+}
+
+.spm-table th.sortable {
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.spm-table th.sortable:hover {
+  color: var(--primary);
+  background: var(--bg-tertiary);
+}
+
+.th-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sort-icon {
+  font-size: 1rem;
+  color: var(--primary);
+  display: flex;
+}
+
+.spm-table td {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+.spm-table tbody tr {
+  transition: var(--transition);
+}
+
+.spm-table tbody tr:hover {
+  background: var(--bg-primary);
+}
+
+.table-empty {
+  text-align: center;
+  padding: 40px !important;
+  color: var(--text-tertiary);
+}
+
+.skeleton-line {
+  height: 20px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+  background-image: linear-gradient(
+    90deg,
+    var(--bg-tertiary) 0px,
+    var(--border) 40px,
+    var(--bg-tertiary) 80px
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+}

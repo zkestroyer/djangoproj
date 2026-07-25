@@ -1,0 +1,21 @@
+.kanban-wrapper {
+  height: 100%;
+  border-radius: var(--radius-lg);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 16px;
+  background: var(--bg-primary);
+}
+
+.kanban-board {
+  display: flex;
+  gap: 24px;
+  height: 100%;
+  min-width: max-content;
+}
+
+@media (max-width: 1024px) {
+  .kanban-board {
+    padding-bottom: 16px; /* Space for scrollbar */
+  }
+}

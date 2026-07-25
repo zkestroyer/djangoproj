@@ -1,0 +1,93 @@
+.dashboard-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  position: relative;
+}
+
+/* Subtle background glowing effect */
+.dashboard-layout::before {
+  content: '';
+  position: absolute;
+  top: -100px;
+  right: -100px;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, var(--primary-light) 0%, transparent 70%);
+  opacity: 0.1;
+  border-radius: 50%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.page-header {
+  margin-bottom: 8px;
+}
+
+.page-title {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 8px 0;
+  letter-spacing: -0.02em;
+}
+
+.page-subtitle {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  margin: 0;
+}
+
+/* Bento Grid System */
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: minmax(160px, auto);
+  gap: 24px;
+}
+
+/* Bento Grid Spans */
+.bento-item-stat {
+  grid-column: span 1;
+  grid-row: span 1;
+}
+
+.bento-item-chart {
+  grid-column: span 2;
+  grid-row: span 2;
+  min-height: 350px;
+}
+
+.bento-item-activity, .bento-item-deadlines {
+  grid-column: span 2;
+  grid-row: span 3;
+}
+
+.chart-skeleton {
+  height: 100%;
+  border-radius: 20px;
+}
+
+/* Responsive Breakpoints for Bento Grid */
+@media (max-width: 1200px) {
+  .bento-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .bento-item-stat {
+    grid-column: span 1;
+  }
+  .bento-item-chart, .bento-item-activity, .bento-item-deadlines {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 768px) {
+  .bento-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .bento-item-stat, .bento-item-chart, .bento-item-activity, .bento-item-deadlines {
+    grid-column: span 1;
+    grid-row: auto;
+  }
+}

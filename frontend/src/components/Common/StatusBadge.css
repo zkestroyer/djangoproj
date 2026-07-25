@@ -1,0 +1,52 @@
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+/* Colors matching constants: pending=#F59E0B, in_progress=#2563EB, testing=#8B5CF6, completed=#22C55E, cancelled=#EF4444, planning=#6366F1, active=#2563EB, on_hold=#F59E0B */
+.status-pending, .status-on-hold {
+  background: rgba(245, 158, 11, 0.15);
+  color: #D97706;
+}
+
+.status-in-progress, .status-active {
+  background: rgba(37, 99, 235, 0.15);
+  color: #1D4ED8;
+}
+
+.status-testing, .status-planning {
+  background: rgba(139, 92, 246, 0.15);
+  color: #6D28D9;
+}
+
+.status-completed {
+  background: rgba(34, 197, 94, 0.15);
+  color: #15803D;
+}
+
+.status-cancelled {
+  background: rgba(239, 68, 68, 0.15);
+  color: #B91C1C;
+}
+
+[data-theme='dark'] .status-pending, [data-theme='dark'] .status-on-hold { color: #FCD34D; }
+[data-theme='dark'] .status-in-progress, [data-theme='dark'] .status-active { color: #93C5FD; }
+[data-theme='dark'] .status-testing, [data-theme='dark'] .status-planning { color: #C4B5FD; }
+[data-theme='dark'] .status-completed { color: #86EFAC; }
+[data-theme='dark'] .status-cancelled { color: #FCA5A5; }

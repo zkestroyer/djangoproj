@@ -1,0 +1,80 @@
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.user-name {
+  font-weight: 500;
+  color: var(--text-primary);
+  transition: color 0.2s ease;
+}
+
+.user-cell:hover .user-name {
+  color: var(--primary);
+}
+
+.user-email {
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+}
+
+.role-badge {
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+
+.role-admin {
+  background: rgba(139, 92, 246, 0.1);
+  color: #6D28D9;
+}
+
+.role-manager {
+  background: rgba(37, 99, 235, 0.1);
+  color: #1D4ED8;
+}
+
+.user-status {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.user-status.active {
+  color: var(--accent);
+}
+
+.user-status.suspended {
+  color: var(--danger);
+}
+
+.table-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 4px;
+  color: var(--text-tertiary);
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-btn:hover {
+  background: var(--bg-tertiary);
+}
+
+.edit-btn:hover { color: var(--primary); }
+.warn-btn:hover { color: var(--warning); }
+.danger-btn:hover { color: var(--danger); background: var(--danger-light) !important; color: white !important; }

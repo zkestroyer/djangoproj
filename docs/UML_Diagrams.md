@@ -56,7 +56,7 @@ stateDiagram-v2
 
 ```mermaid
 graph TD
-    subgraph Frontend (React)
+    subgraph Frontend
         UI[UI Components]
         State[State Management / Redux]
         APIClient[Axios API Client]
@@ -64,7 +64,7 @@ graph TD
         State --> APIClient
     end
 
-    subgraph Backend (Django REST)
+    subgraph Backend
         Router[URL Router]
         Views[Views / ViewSets]
         Serializers[Serializers]

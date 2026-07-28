@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pages_Screens</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; padding: 2rem; max-width: 900px; margin: 0 auto; color: #333; }
+        pre { background: #f6f8fa; padding: 16px; border-radius: 6px; overflow: auto; }
+        code { font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace; background: #f6f8fa; padding: 0.2em 0.4em; border-radius: 6px; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 16px; }
+        th, td { border: 1px solid #d0d7de; padding: 6px 13px; }
+        th { background-color: #f6f8fa; }
+        blockquote { border-left: 0.25em solid #d0d7de; color: #656d76; padding: 0 1em; margin: 0; }
+        img { max-width: 100%; box-sizing: content-box; }
+    </style>
+    <!-- Mermaid for diagrams -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+    <div id="content">
+        <h1>Application Pages and Screens</h1>
+<h2>Smart Project Management (SPM) Platform</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Page Name</th>
+<th style="text-align: left;">Route</th>
+<th style="text-align: left;">React Component</th>
+<th style="text-align: left;">Access Level</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Login</strong></td>
+<td style="text-align: left;"><code>/login</code></td>
+<td style="text-align: left;"><code>LoginScreen</code></td>
+<td style="text-align: left;">Public</td>
+<td style="text-align: left;">Standard email/password login.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Register</strong></td>
+<td style="text-align: left;"><code>/register</code></td>
+<td style="text-align: left;"><code>RegisterScreen</code></td>
+<td style="text-align: left;">Public</td>
+<td style="text-align: left;">Account creation (if open registration).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Forgot Password</strong></td>
+<td style="text-align: left;"><code>/forgot-password</code></td>
+<td style="text-align: left;"><code>ForgotPassword</code></td>
+<td style="text-align: left;">Public</td>
+<td style="text-align: left;">Triggers password reset email.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Reset Password</strong></td>
+<td style="text-align: left;"><code>/reset-password</code></td>
+<td style="text-align: left;"><code>ResetPassword</code></td>
+<td style="text-align: left;">Public</td>
+<td style="text-align: left;">Sets new password via token.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Dashboard</strong></td>
+<td style="text-align: left;"><code>/dashboard</code></td>
+<td style="text-align: left;"><code>DashboardHome</code></td>
+<td style="text-align: left;">All Auth Users</td>
+<td style="text-align: left;">Overview of stats, recent activity, and upcoming deadlines.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Users List</strong></td>
+<td style="text-align: left;"><code>/users</code></td>
+<td style="text-align: left;"><code>UserList</code></td>
+<td style="text-align: left;">Admin, PM</td>
+<td style="text-align: left;">Table of users within the company.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>User Detail</strong></td>
+<td style="text-align: left;"><code>/users/:id</code></td>
+<td style="text-align: left;"><code>UserProfile</code></td>
+<td style="text-align: left;">Admin, PM, Self</td>
+<td style="text-align: left;">Detailed view of a user's stats and info.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Teams List</strong></td>
+<td style="text-align: left;"><code>/teams</code></td>
+<td style="text-align: left;"><code>TeamList</code></td>
+<td style="text-align: left;">Admin, PM</td>
+<td style="text-align: left;">List of all teams in the company.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Team Detail</strong></td>
+<td style="text-align: left;"><code>/teams/:id</code></td>
+<td style="text-align: left;"><code>TeamDashboard</code></td>
+<td style="text-align: left;">Admin, PM, TL, Member</td>
+<td style="text-align: left;">Team members and assigned projects.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Projects List</strong></td>
+<td style="text-align: left;"><code>/projects</code></td>
+<td style="text-align: left;"><code>ProjectList</code></td>
+<td style="text-align: left;">All Auth Users</td>
+<td style="text-align: left;">List of accessible projects.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Project Detail</strong></td>
+<td style="text-align: left;"><code>/projects/:id</code></td>
+<td style="text-align: left;"><code>ProjectDashboard</code></td>
+<td style="text-align: left;">All Auth Users</td>
+<td style="text-align: left;">Project overview, milestones, budget (if authorized).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Tasks List/Kanban</strong></td>
+<td style="text-align: left;"><code>/projects/:id/tasks</code></td>
+<td style="text-align: left;"><code>TaskBoard</code></td>
+<td style="text-align: left;">All Auth Users</td>
+<td style="text-align: left;">Drag-and-drop Kanban or List view of tasks.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Task Calendar</strong></td>
+<td style="text-align: left;"><code>/projects/:id/calendar</code></td>
+<td style="text-align: left;"><code>TaskCalendar</code></td>
+<td style="text-align: left;">All Auth Users</td>
+<td style="text-align: left;">Calendar view of task deadlines.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Task Detail</strong></td>
+<td style="text-align: left;"><code>/tasks/:id</code></td>
+<td style="text-align: left;"><code>TaskDetailModal</code></td>
+<td style="text-align: left;">All Auth Users</td>
+<td style="text-align: left;">Detailed view: subtasks, comments, attachments.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Reports</strong></td>
+<td style="text-align: left;"><code>/reports</code></td>
+<td style="text-align: left;"><code>ReportsDashboard</code></td>
+<td style="text-align: left;">Admin, PM, TL</td>
+<td style="text-align: left;">Charts for performance and project velocity.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>My Profile</strong></td>
+<td style="text-align: left;"><code>/profile</code></td>
+<td style="text-align: left;"><code>MyProfile</code></td>
+<td style="text-align: left;">All Auth Users</td>
+<td style="text-align: left;">Edit personal info, preferences, change password.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Settings</strong></td>
+<td style="text-align: left;"><code>/settings</code></td>
+<td style="text-align: left;"><code>GlobalSettings</code></td>
+<td style="text-align: left;">Admin</td>
+<td style="text-align: left;">System or company-wide settings.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>404 Not Found</strong></td>
+<td style="text-align: left;"><code>*</code></td>
+<td style="text-align: left;"><code>NotFoundScreen</code></td>
+<td style="text-align: left;">Public</td>
+<td style="text-align: left;">Custom error page for invalid routes.</td>
+</tr>
+</tbody>
+</table>
+    </div>
+    <script>
+        // Convert language-mermaid blocks to mermaid divs
+        document.querySelectorAll('code.language-mermaid').forEach(function(el) {
+            var pre = el.parentNode;
+            if (pre.tagName === 'PRE') {
+                var div = document.createElement('div');
+                div.className = 'mermaid';
+                div.textContent = el.textContent;
+                pre.parentNode.replaceChild(div, pre);
+            }
+        });
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+</body>
+</html>

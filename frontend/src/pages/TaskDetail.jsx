@@ -9,7 +9,7 @@ import Avatar from '../components/Common/Avatar';
 import Card from '../components/Common/Card';
 import FileUpload from '../components/Common/FileUpload';
 import LoadingSkeleton from '../components/Common/LoadingSkeleton';
-import { getTask, deleteTask, getSubtasks, createSubtask, updateSubtask } from '../api/tasks';
+import { getTask, deleteTask, getSubtasks, createSubtask, updateSubtask, getComments, createComment } from '../api/tasks';
 import './TaskDetail.css';
 
 const TaskDetail = () => {
@@ -18,6 +18,7 @@ const TaskDetail = () => {
   const [comment, setComment] = useState('');
   const [task, setTask] = useState(null);
   const [subtasks, setSubtasks] = useState([]);
+  const [comments, setComments] = useState([]);
   const [newSubtaskTitle, setNewSubtaskTitle] = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -28,12 +29,14 @@ const TaskDetail = () => {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [taskRes, subRes] = await Promise.all([
+      const [taskRes, subRes, commentsRes] = await Promise.all([
         getTask(id),
-        getSubtasks({ task: id })
+        getSubtasks({ task: id }),
+        getComments(id)
       ]);
       setTask(taskRes.data);
       setSubtasks(subRes.data.results || subRes.data);
+      setComments(commentsRes.data.results || commentsRes.data);
     } catch (err) {
       toast.error('Failed to load task details');
     } finally {
@@ -60,6 +63,18 @@ const TaskDetail = () => {
       setSubtasks(subRes.data.results || subRes.data);
     } catch (err) {
       toast.error('Failed to update subtask');
+    }
+  };
+
+  const handleAddComment = async () => {
+    if (!comment.trim()) return;
+    try {
+      await createComment({ task: id, content: comment });
+      setComment('');
+      const commentsRes = await getComments(id);
+      setComments(commentsRes.data.results || commentsRes.data);
+    } catch (err) {
+      toast.error('Failed to add comment');
     }
   };
 
@@ -150,7 +165,22 @@ const TaskDetail = () => {
 
           <Card title="Comments">
             <div className="comments-list">
-              <div className="placeholder-view"><p>No comments yet.</p></div>
+              {comments.length === 0 ? (
+                <div className="placeholder-view"><p>No comments yet.</p></div>
+              ) : (
+                comments.map(c => (
+                  <div key={c.id} className="comment-item" style={{display: 'flex', gap: '10px', marginBottom: '15px'}}>
+                    <Avatar firstName={c.user.first_name} lastName={c.user.last_name} size="sm" />
+                    <div className="comment-content" style={{flex: 1, background: 'var(--bg-tertiary)', padding: '10px', borderRadius: '8px'}}>
+                      <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: '5px'}}>
+                        <strong>{c.user.first_name} {c.user.last_name}</strong>
+                        <small>{new Date(c.created_at).toLocaleString()}</small>
+                      </div>
+                      <p style={{margin: 0}}>{c.content}</p>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
             <div className="comment-input-area">
               <Avatar firstName="You" size="sm" />
@@ -161,7 +191,7 @@ const TaskDetail = () => {
                   placeholder="Add a comment..."
                   rows="2"
                 />
-                <Button variant="primary" icon={<MdSend />}>Send</Button>
+                <Button variant="primary" icon={<MdSend />} onClick={handleAddComment}>Send</Button>
               </div>
             </div>
           </Card>

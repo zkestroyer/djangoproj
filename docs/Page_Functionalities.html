@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page_Functionalities</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; padding: 2rem; max-width: 900px; margin: 0 auto; color: #333; }
+        pre { background: #f6f8fa; padding: 16px; border-radius: 6px; overflow: auto; }
+        code { font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace; background: #f6f8fa; padding: 0.2em 0.4em; border-radius: 6px; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 16px; }
+        th, td { border: 1px solid #d0d7de; padding: 6px 13px; }
+        th { background-color: #f6f8fa; }
+        blockquote { border-left: 0.25em solid #d0d7de; color: #656d76; padding: 0 1em; margin: 0; }
+        img { max-width: 100%; box-sizing: content-box; }
+    </style>
+    <!-- Mermaid for diagrams -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+    <div id="content">
+        <h1>Page Functionalities</h1>
+<h2>Smart Project Management (SPM) Platform</h2>
+<h3>1. Dashboard (<code>/dashboard</code>)</h3>
+<ul>
+<li><strong>Functionality</strong>: Displays high-level metrics (total projects, active tasks, team performance). Includes a feed of recent activity and a list of upcoming deadlines.</li>
+<li><strong>Interactions</strong>: Clicking a project/task redirects to its detail page. Filtering by date range.</li>
+<li><strong>APIs Called</strong>:<ul>
+<li><code>GET /api/dashboard/stats/</code></li>
+<li><code>GET /api/activities/</code> (with limit)</li>
+</ul>
+</li>
+</ul>
+<h3>2. Projects List (<code>/projects</code>)</h3>
+<ul>
+<li><strong>Functionality</strong>: Shows a card or table view of all projects the user has access to.</li>
+<li><strong>Interactions</strong>: Search by name, filter by status (active, completed), sort by due date. PMs can click "Create New Project" to open a modal.</li>
+<li><strong>APIs Called</strong>:<ul>
+<li><code>GET /api/projects/</code></li>
+<li><code>POST /api/projects/</code> (on create)</li>
+</ul>
+</li>
+</ul>
+<h3>3. Task Kanban Board (<code>/projects/:id/tasks</code>)</h3>
+<ul>
+<li><strong>Functionality</strong>: Visual board displaying tasks grouped by status (Pending, In Progress, Testing, Completed).</li>
+<li><strong>Interactions</strong>: Drag and drop tasks between columns to update status. Click a task to open the Task Detail Modal. Add new tasks directly inline.</li>
+<li><strong>APIs Called</strong>:<ul>
+<li><code>GET /api/tasks/?project={id}</code></li>
+<li><code>PATCH /api/tasks/{id}/update_status/</code> (on drop)</li>
+<li><code>POST /api/tasks/</code> (on quick add)</li>
+</ul>
+</li>
+</ul>
+<h3>4. Task Detail Modal</h3>
+<ul>
+<li><strong>Functionality</strong>: Deep dive into a task. Shows description, assignee, priority, subtasks, attachments, and comment thread.</li>
+<li><strong>Interactions</strong>: Toggle subtask completion, upload files, post comments, update estimated/actual hours.</li>
+<li><strong>APIs Called</strong>:<ul>
+<li><code>GET/PUT /api/tasks/{id}/</code></li>
+<li><code>GET/POST/PUT /api/subtasks/?task={id}</code></li>
+<li><code>GET/POST /api/comments/?task={id}</code></li>
+<li><code>GET/POST /api/attachments/?task={id}</code></li>
+</ul>
+</li>
+</ul>
+<h3>5. Reports (<code>/reports</code>)</h3>
+<ul>
+<li><strong>Functionality</strong>: Provides visual analytics (bar charts, line graphs, pie charts) for project velocity and team utilization.</li>
+<li><strong>Interactions</strong>: Export data to CSV/PDF. Switch between Project and Team views.</li>
+<li><strong>APIs Called</strong>:<ul>
+<li><code>GET /api/reports/projects/</code></li>
+<li><code>GET /api/reports/tasks/</code></li>
+<li><code>GET /api/reports/team-performance/</code></li>
+</ul>
+</li>
+</ul>
+    </div>
+    <script>
+        // Convert language-mermaid blocks to mermaid divs
+        document.querySelectorAll('code.language-mermaid').forEach(function(el) {
+            var pre = el.parentNode;
+            if (pre.tagName === 'PRE') {
+                var div = document.createElement('div');
+                div.className = 'mermaid';
+                div.textContent = el.textContent;
+                pre.parentNode.replaceChild(div, pre);
+            }
+        });
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+</body>
+</html>

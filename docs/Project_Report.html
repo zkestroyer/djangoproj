@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project_Report</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; padding: 2rem; max-width: 900px; margin: 0 auto; color: #333; }
+        pre { background: #f6f8fa; padding: 16px; border-radius: 6px; overflow: auto; }
+        code { font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace; background: #f6f8fa; padding: 0.2em 0.4em; border-radius: 6px; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 16px; }
+        th, td { border: 1px solid #d0d7de; padding: 6px 13px; }
+        th { background-color: #f6f8fa; }
+        blockquote { border-left: 0.25em solid #d0d7de; color: #656d76; padding: 0 1em; margin: 0; }
+        img { max-width: 100%; box-sizing: content-box; }
+    </style>
+    <!-- Mermaid for diagrams -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+    <div id="content">
+        <h1>Comprehensive Fullstack Project Report</h1>
+<h2>Smart Project Management (SPM) Platform</h2>
+<hr />
+<h2>1. Executive Summary</h2>
+<p>The Smart Project Management (SPM) Platform is a robust, web-based application designed to facilitate team collaboration, project tracking, task management, and communication within organizations and with external clients. This report serves as a complete technical and functional breakdown of the system, covering everything from high-level architecture and technology choices to low-level data flows and API design. </p>
+<hr />
+<h2>2. Architecture &amp; Technology Stack</h2>
+<p>The SPM system utilizes a modern, decoupled three-tier architecture to ensure high performance, security, and scalability.</p>
+<h3>2.1 Technology Stack &amp; Rationale</h3>
+<ol>
+<li><strong>Frontend (Presentation Layer) - React.js (SPA)</strong><ul>
+<li><strong>Why React?</strong> A Single Page Application (SPA) provides a highly responsive, app-like experience without full page reloads. React's component-based architecture allows for reusable UI elements (like Kanban cards, modals, and charts), making development faster and the UI highly dynamic.</li>
+<li><strong>State Management:</strong> Redux or Context API is used to manage complex global states like user authentication status, real-time notifications, and active project data.</li>
+</ul>
+</li>
+<li><strong>Backend (Application Layer) - Django &amp; Django REST Framework (DRF)</strong><ul>
+<li><strong>Why Django/DRF?</strong> Python and Django offer rapid development capabilities with built-in security features (preventing SQL injection, XSS, CSRF). DRF provides a robust toolkit for building RESTful APIs rapidly.</li>
+<li><strong>Background Processing:</strong> Celery and Redis are utilized for offloading heavy tasks (like sending batch email notifications, generating heavy PDF reports) from the main request/response cycle, ensuring the API remains fast.</li>
+</ul>
+</li>
+<li><strong>Database (Data Layer) - PostgreSQL</strong><ul>
+<li><strong>Why PostgreSQL?</strong> Given the highly relational nature of project management (Companies -&gt; Teams -&gt; Projects -&gt; Tasks -&gt; Subtasks), PostgreSQL offers strong ACID compliance, excellent performance for complex joins, and advanced indexing.</li>
+</ul>
+</li>
+<li><strong>Storage &amp; Deployment</strong><ul>
+<li><strong>File Storage:</strong> AWS S3 (or similar blob storage) is used for storing user-uploaded attachments securely.</li>
+<li><strong>Hosting:</strong> Nginx acts as a reverse proxy, load balancing requests to Gunicorn (which runs the Django app).</li>
+</ul>
+</li>
+</ol>
+<h3>2.2 High-Level Architecture Flow</h3>
+<pre><code class="language-mermaid">graph TD
+    Client[Web Browser - React SPA] --&gt;|HTTPS Requests| LB[Load Balancer / Nginx]
+    LB --&gt;|API Calls| Backend[Django REST Framework]
+    LB --&gt;|Static Files| Static[Static/Media Storage]
+
+    Backend --&gt;|SQL Queries| DB[(PostgreSQL)]
+    Backend --&gt;|File I/O| Storage[File Storage / AWS S3]
+    Backend --&gt;|Background Tasks| Celery[Celery Workers]
+    Celery --&gt;|Task Queue| Redis[(Redis)]
+    Celery --&gt; DB
+
+    subgraph Core Modules
+        Backend
+        Celery
+    end
+</code></pre>
+<hr />
+<h2>3. Core Modules &amp; Functionalities</h2>
+<p>The codebase is organized into modular Django apps to separate concerns logically:</p>
+<ol>
+<li><strong>Dashboard Module</strong>: Displays high-level metrics (total projects, active tasks, team performance). Includes a feed of recent activity and upcoming deadlines.</li>
+<li><strong>User &amp; Team Management Module</strong>: Handles JWT-based authentication. Project Managers and Admins can create Teams, assign Team Leads, and manage memberships.</li>
+<li><strong>Project Management Module</strong>: Creation of Projects with budgets, timelines, and statuses. Supports creation and tracking of Milestones.</li>
+<li><strong>Task Management (Kanban) Module</strong>: The core operational UI. Provides a drag-and-drop Kanban board for tasks. Supports subtasks with binary completion statuses, and tracks estimated vs. actual hours.</li>
+<li><strong>Collaboration &amp; File Module</strong>: Supports threaded (nested) comments on tasks. Users can attach files securely to tasks and projects.</li>
+<li><strong>Reporting &amp; Analytics Module</strong>: Provides visual analytics (bar charts, line graphs, pie charts) for project velocity and team utilization.</li>
+</ol>
+<hr />
+<h2>4. User Roles &amp; Access Control</h2>
+<p>The platform enforces strict Role-Based Access Control (RBAC) at the API level to ensure data security across organizations.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Feature / Action</th>
+<th style="text-align: center;">Super Admin</th>
+<th style="text-align: center;">Project Manager</th>
+<th style="text-align: center;">Team Lead</th>
+<th style="text-align: center;">Developer</th>
+<th style="text-align: center;">Client</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Manage Companies &amp; Global Users</strong></td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">❌</td>
+<td style="text-align: center;">❌</td>
+<td style="text-align: center;">❌</td>
+<td style="text-align: center;">❌</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Create/Edit Projects</strong></td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">❌</td>
+<td style="text-align: center;">❌</td>
+<td style="text-align: center;">❌</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Manage Team Members</strong></td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">❌</td>
+<td style="text-align: center;">❌</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Create/Assign Tasks</strong></td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">❌</td>
+<td style="text-align: center;">❌</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Update Task Status</strong></td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅ (Own)</td>
+<td style="text-align: center;">❌</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Add Comments</strong></td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>5. System Data Models &amp; Diagrams</h2>
+<h3>5.1 Entity-Relationship Diagram (ERD)</h3>
+<p>The relational schema models organizational hierarchy, users, projects, and task management.</p>
+<pre><code class="language-mermaid">erDiagram
+    COMPANY ||--o{ USER : employs
+    COMPANY ||--o{ TEAM : owns
+    COMPANY ||--o{ PROJECT : owns
+
+    USER ||--o{ TEAM_MEMBERSHIP : has
+    TEAM ||--o{ TEAM_MEMBERSHIP : contains
+
+    USER ||--o{ PROJECT : clients
+    USER ||--o{ PROJECT : creates
+    TEAM ||--o{ PROJECT : assigned_to
+
+    PROJECT ||--o{ MILESTONE : contains
+    PROJECT ||--o{ TASK : contains
+    PROJECT ||--o{ LABEL : contains
+
+    USER ||--o{ TASK : creates
+    USER ||--o{ TASK : assigned_to
+
+    TASK ||--o{ SUBTASK : contains
+    TASK }|--|{ LABEL : tagged_with
+
+    USER ||--o{ COMMENT : writes
+    TASK ||--o{ COMMENT : has
+    COMMENT ||--o{ COMMENT : replies_to
+
+    USER ||--o{ ATTACHMENT : uploads
+    TASK ||--o{ ATTACHMENT : has
+</code></pre>
+<h3>5.2 Class / Component Diagram</h3>
+<p>This outlines the object-oriented design mapping to Django Models on the backend and UI Components on the frontend.</p>
+<pre><code class="language-mermaid">graph TD
+    subgraph Frontend
+        UI[UI Components]
+        State[State Management / Redux]
+        APIClient[Axios API Client]
+        UI --&gt; State
+        State --&gt; APIClient
+    end
+
+    subgraph Backend
+        Router[URL Router]
+        Views[Views / ViewSets]
+        Serializers[Serializers]
+        Models[Django ORM Models]
+        Router --&gt; Views
+        Views --&gt; Serializers
+        Serializers --&gt; Models
+    end
+
+    APIClient -.-&gt;|HTTP/JSON| Router
+    Models -.-&gt;|SQL| Database[(PostgreSQL)]
+</code></pre>
+<hr />
+<h2>6. Detailed System Workflows</h2>
+<p>To understand what the code is actively doing during critical operations, here are the core activity and sequence flows.</p>
+<h3>6.1 Task Lifecycle Activity Diagram</h3>
+<p>This diagram shows how a task moves through the system. Developers write code to enforce these state transitions in the backend (e.g., preventing a task from moving to "Completed" without passing "Testing").</p>
+<pre><code class="language-mermaid">stateDiagram-v2
+    [*] --&gt; Pending : Task Created
+    Pending --&gt; InProgress : Developer Starts Task
+    InProgress --&gt; OnHold : Blocker Identified
+    OnHold --&gt; InProgress : Blocker Resolved
+    InProgress --&gt; Testing : Developer Finishes Coding
+    Testing --&gt; InProgress : Bugs Found
+    Testing --&gt; Completed : QA Passed
+    Pending --&gt; Cancelled : Task No Longer Needed
+    InProgress --&gt; Cancelled : Task Deprecated
+    Completed --&gt; [*]
+    Cancelled --&gt; [*]
+</code></pre>
+<h3>6.2 User Login Flow (Sequence)</h3>
+<p>Demonstrates the secure JWT authentication cycle.</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant User
+    participant Frontend
+    participant AuthAPI as API /auth/token/
+    participant DB
+
+    User-&gt;&gt;Frontend: Enters Email &amp; Password
+    Frontend-&gt;&gt;AuthAPI: POST {email, password}
+    AuthAPI-&gt;&gt;DB: Query User by Email
+    DB--&gt;&gt;AuthAPI: User Record
+    AuthAPI-&gt;&gt;AuthAPI: Verify Password Hash
+    alt Password Correct
+        AuthAPI--&gt;&gt;Frontend: 200 OK {access_token, refresh_token}
+        Frontend-&gt;&gt;Frontend: Store tokens securely
+        Frontend-&gt;&gt;User: Redirect to Dashboard
+    else Password Incorrect
+        AuthAPI--&gt;&gt;Frontend: 401 Unauthorized
+        Frontend-&gt;&gt;User: Show Error Message
+    end
+    end
+</code></pre>
+<h3>6.3 Password Reset Flow (Sequence)</h3>
+<p>Shows how a secure token is generated and verified without emailing (as adapted for dev environments).</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant User
+    participant Frontend
+    participant API as API /auth/forgot-password/
+    participant DB
+
+    User-&gt;&gt;Frontend: Enters Email and clicks Reset
+    Frontend-&gt;&gt;API: POST {email}
+    API-&gt;&gt;DB: Query User by Email
+    API-&gt;&gt;API: Generate secure token &amp; uid (base64)
+    API--&gt;&gt;Frontend: 200 OK {reset_link} (Printed to console in dev)
+
+    User-&gt;&gt;Frontend: Navigates to Reset Link
+    User-&gt;&gt;Frontend: Enters New Password
+    Frontend-&gt;&gt;API: POST /auth/reset-password/ {uid, token, password}
+    API-&gt;&gt;DB: Verify UID and Token validity
+    alt Valid Token
+        API-&gt;&gt;DB: Hash &amp; Save New Password
+        API--&gt;&gt;Frontend: 200 OK Success
+        Frontend-&gt;&gt;User: Redirect to Login
+    else Invalid Token
+        API--&gt;&gt;Frontend: 400 Bad Request
+    end
+</code></pre>
+<h3>6.4 Kanban Drag and Drop Flow (Sequence)</h3>
+<p>Shows how real-time UI interactions map to API calls and database updates. Optimistic UI updates are used to make the app feel instantaneous.</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Dev as Developer
+    participant Frontend
+    participant API as API /tasks/{id}/update_status/
+
+    Dev-&gt;&gt;Frontend: Drags task from &quot;Pending&quot; to &quot;In Progress&quot;
+    Frontend-&gt;&gt;Frontend: Optimistic UI Update
+    Frontend-&gt;&gt;API: PATCH {status: &quot;in_progress&quot;}
+    API-&gt;&gt;API: Validate Status Transition
+    API-&gt;&gt;API: Update Task Status in DB
+    alt Success
+        API--&gt;&gt;Frontend: 200 OK
+    else Error
+        API--&gt;&gt;Frontend: 400 Bad Request
+        Frontend-&gt;&gt;Frontend: Revert UI Update
+        Frontend-&gt;&gt;Dev: Show Error
+    end
+</code></pre>
+<hr />
+<h2>7. API Architecture Overview</h2>
+<p>The backend exposes a clean, RESTful API. Below is a sample of how the endpoints are structured to provide CRUD operations.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Description</th>
+<th>Auth</th>
+<th>Roles</th>
+<th>Request Body</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/api/auth/token/</code></td>
+<td>Login / get JWT token</td>
+<td>No</td>
+<td>Any</td>
+<td><code>{email, password}</code></td>
+<td><code>200 {access, refresh}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/projects/</code></td>
+<td>List projects</td>
+<td>Yes</td>
+<td>All</td>
+<td>None</td>
+<td><code>200 [Project]</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/projects/</code></td>
+<td>Create project</td>
+<td>Yes</td>
+<td>Admin, PM</td>
+<td><code>{name, team_id, ...}</code></td>
+<td><code>201 Created</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/tasks/</code></td>
+<td>List tasks (filterable)</td>
+<td>Yes</td>
+<td>All</td>
+<td>None</td>
+<td><code>200 [Task]</code></td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/tasks/{id}/update_status/</code></td>
+<td>Update status</td>
+<td>Yes</td>
+<td>PM, TL, Dev</td>
+<td><code>{status}</code></td>
+<td><code>200 OK</code></td>
+</tr>
+</tbody>
+</table>
+<h2>8.1 Code Execution Flow (Step-by-Step)</h2>
+<p>To provide a clear understanding of what the code is doing under the hood, here is a step-by-step breakdown of how a typical feature—such as <strong>fetching and displaying a project's tasks</strong>—executes across the codebase.</p>
+<h3>Step 1: The User Interaction (Frontend Component)</h3>
+<ul>
+<li><strong>Location:</strong> <code>frontend/src/components/projects/</code></li>
+<li><strong>Action:</strong> When a user clicks on a project, the React Router loads the <code>ProjectDetailComponent</code>.</li>
+<li><strong>Code Execution:</strong> The component mounts and triggers a <code>useEffect</code> hook. Inside this hook, it dispatches a Redux action or directly calls an Axios utility function to fetch the task list for that specific project ID.</li>
+</ul>
+<h3>Step 2: The API Request (Frontend Service)</h3>
+<ul>
+<li><strong>Location:</strong> <code>frontend/src/services/api.js</code></li>
+<li><strong>Action:</strong> The Axios client constructs a GET request to <code>/api/tasks/?project={id}</code>.</li>
+<li><strong>Code Execution:</strong> Axios automatically attaches the user's JWT (JSON Web Token) to the <code>Authorization</code> header to prove the user's identity and permissions.</li>
+</ul>
+<h3>Step 3: URL Routing (Backend Router)</h3>
+<ul>
+<li><strong>Location:</strong> <code>backend/spm_project/urls.py</code> and <code>backend/tasks/urls.py</code></li>
+<li><strong>Action:</strong> The Django server receives the HTTP request. </li>
+<li><strong>Code Execution:</strong> The main URL configuration forwards the request to the <code>tasks</code> app router, which matches the <code>/api/tasks/</code> endpoint to the <code>TaskViewSet</code>.</li>
+</ul>
+<h3>Step 4: Authentication &amp; View Logic (Backend ViewSet)</h3>
+<ul>
+<li><strong>Location:</strong> <code>backend/tasks/views.py</code></li>
+<li><strong>Action:</strong> The <code>TaskViewSet</code> takes over.</li>
+<li><strong>Code Execution:</strong><ol>
+<li><strong>Auth Check:</strong> DRF's authentication classes verify the JWT token.</li>
+<li><strong>Permission Check:</strong> Custom permission classes verify if the user is part of the project (e.g., they are the PM, Developer, or Client assigned to it).</li>
+<li><strong>Queryset Filtering:</strong> The <code>get_queryset()</code> method filters the <code>Task</code> database models to only include tasks belonging to <code>project={id}</code>.</li>
+</ol>
+</li>
+</ul>
+<h3>Step 5: Data Serialization (Backend Serializer)</h3>
+<ul>
+<li><strong>Location:</strong> <code>backend/tasks/serializers.py</code></li>
+<li><strong>Action:</strong> Formatting complex database models into JSON.</li>
+<li><strong>Code Execution:</strong> The <code>TaskSerializer</code> takes the raw Postgres database records (from the Django ORM) and converts them into a clean Python dictionary. It also handles nested relationships (e.g., resolving the assignee's UUID into their full name and avatar URL).</li>
+</ul>
+<h3>Step 6: Database Execution (PostgreSQL)</h3>
+<ul>
+<li><strong>Location:</strong> <code>backend/tasks/models.py</code> -&gt; PostgreSQL</li>
+<li><strong>Action:</strong> The Django ORM executes the optimized SQL query against the Postgres database.</li>
+<li><strong>Code Execution:</strong> The database retrieves the task rows, applies necessary joins (for labels, assignees), and returns the data to the Django server.</li>
+</ul>
+<h3>Step 7: The API Response (Backend -&gt; Frontend)</h3>
+<ul>
+<li><strong>Action:</strong> The ViewSet returns a <code>200 OK</code> HTTP response with the serialized JSON data payload.</li>
+</ul>
+<h3>Step 8: State Update and Re-render (Frontend)</h3>
+<ul>
+<li><strong>Location:</strong> <code>frontend/src/store/</code> and <code>frontend/src/components/</code></li>
+<li><strong>Action:</strong> The Redux store updates its <code>tasks</code> state with the new data.</li>
+<li><strong>Code Execution:</strong> React detects the state change and dynamically re-renders the <code>TaskBoardComponent</code>. The raw JSON data is transformed into visually appealing Kanban cards on the user's screen.</li>
+</ul>
+<h2>8.2 Code Execution Flow: Exporting PDF and CSV Reports</h2>
+<h3>Step 1: The User Interaction (Frontend Component)</h3>
+<ul>
+<li><strong>Location:</strong> <code>frontend/src/pages/Reports.jsx</code></li>
+<li><strong>Action:</strong> The user clicks the "Export CSV" or "Export PDF" button.</li>
+</ul>
+<h3>Step 2: PDF Export Generation</h3>
+<ul>
+<li><strong>Code Execution:</strong> If "Export PDF" is clicked, <code>window.print()</code> is invoked. Modern browsers intercept this and, combined with CSS <code>@media print</code> queries, render the graphical charts and tables into a clean, printable PDF document without requiring heavy backend generation.</li>
+</ul>
+<h3>Step 3: CSV Export Generation</h3>
+<ul>
+<li><strong>Code Execution:</strong> If "Export CSV" is clicked, the <code>handleExportCSV</code> function dynamically constructs a CSV string. It iterates through the <code>projects</code> or <code>tasks</code> state arrays, joining attributes (ID, Title, Status, Priority, Due Date) with commas and escaping strings appropriately.</li>
+<li><strong>Action:</strong> A hidden <code>&lt;a&gt;</code> tag is created in the DOM, assigned a Data URI containing the encoded CSV string, programmatically clicked, and then removed. This triggers an instant file download on the client's machine.</li>
+</ul>
+<hr />
+<h2>9. Conclusion</h2>
+<p>The Smart Project Management Platform is architected for resilience, security, and scalability. By separating the frontend (React) and backend (Django DRF) and strictly controlling data flow via REST APIs and JWT authentication, the codebase is highly maintainable. The extensive use of relational modeling ensures data integrity, while the API design allows for future extensions such as mobile applications or third-party integrations.</p>
+    </div>
+    <script>
+        // Convert language-mermaid blocks to mermaid divs
+        document.querySelectorAll('code.language-mermaid').forEach(function(el) {
+            var pre = el.parentNode;
+            if (pre.tagName === 'PRE') {
+                var div = document.createElement('div');
+                div.className = 'mermaid';
+                div.textContent = el.textContent;
+                pre.parentNode.replaceChild(div, pre);
+            }
+        });
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+</body>
+</html>

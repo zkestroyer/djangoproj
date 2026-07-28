@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API_List</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; padding: 2rem; max-width: 900px; margin: 0 auto; color: #333; }
+        pre { background: #f6f8fa; padding: 16px; border-radius: 6px; overflow: auto; }
+        code { font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace; background: #f6f8fa; padding: 0.2em 0.4em; border-radius: 6px; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 16px; }
+        th, td { border: 1px solid #d0d7de; padding: 6px 13px; }
+        th { background-color: #f6f8fa; }
+        blockquote { border-left: 0.25em solid #d0d7de; color: #656d76; padding: 0 1em; margin: 0; }
+        img { max-width: 100%; box-sizing: content-box; }
+    </style>
+    <!-- Mermaid for diagrams -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+    <div id="content">
+        <h1>API Endpoints List</h1>
+<h2>Smart Project Management (SPM) Platform</h2>
+<h3>Authentication</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Description</th>
+<th>Auth</th>
+<th>Roles</th>
+<th>Request Body</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/api/auth/register/</code></td>
+<td>Register user</td>
+<td>No</td>
+<td>Any</td>
+<td><code>{email, password, ...}</code></td>
+<td><code>201 Created</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/auth/token/</code></td>
+<td>Login / get token</td>
+<td>No</td>
+<td>Any</td>
+<td><code>{email, password}</code></td>
+<td><code>200 {access, refresh}</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/auth/token/refresh/</code></td>
+<td>Refresh JWT</td>
+<td>No</td>
+<td>Any</td>
+<td><code>{refresh}</code></td>
+<td><code>200 {access}</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Users &amp; Companies</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Description</th>
+<th>Auth</th>
+<th>Roles</th>
+<th>Request Body</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/users/</code></td>
+<td>List users</td>
+<td>Yes</td>
+<td>Admin, PM</td>
+<td>None</td>
+<td><code>200 [User]</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/companies/</code></td>
+<td>Create company</td>
+<td>Yes</td>
+<td>Admin</td>
+<td><code>{name, address}</code></td>
+<td><code>201 Created</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Projects &amp; Milestones</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Description</th>
+<th>Auth</th>
+<th>Roles</th>
+<th>Request Body</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/projects/</code></td>
+<td>List projects</td>
+<td>Yes</td>
+<td>All</td>
+<td>None</td>
+<td><code>200 [Project]</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/projects/</code></td>
+<td>Create project</td>
+<td>Yes</td>
+<td>Admin, PM</td>
+<td><code>{name, team_id, ...}</code></td>
+<td><code>201 Created</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/projects/{id}/archive/</code></td>
+<td>Archive project</td>
+<td>Yes</td>
+<td>Admin, PM</td>
+<td>None</td>
+<td><code>200 OK</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/milestones/</code></td>
+<td>Add milestone</td>
+<td>Yes</td>
+<td>Admin, PM</td>
+<td><code>{title, date, ...}</code></td>
+<td><code>201 Created</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Tasks &amp; Subtasks</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Description</th>
+<th>Auth</th>
+<th>Roles</th>
+<th>Request Body</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/tasks/</code></td>
+<td>List tasks</td>
+<td>Yes</td>
+<td>All</td>
+<td>None (filters via query)</td>
+<td><code>200 [Task]</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/tasks/</code></td>
+<td>Create task</td>
+<td>Yes</td>
+<td>PM, TL</td>
+<td><code>{title, project_id...}</code></td>
+<td><code>201 Created</code></td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/tasks/{id}/update_status/</code></td>
+<td>Update status</td>
+<td>Yes</td>
+<td>PM, TL, Dev</td>
+<td><code>{status}</code></td>
+<td><code>200 OK</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/subtasks/</code></td>
+<td>Add subtask</td>
+<td>Yes</td>
+<td>All</td>
+<td><code>{title, task_id}</code></td>
+<td><code>201 Created</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Collaboration</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Description</th>
+<th>Auth</th>
+<th>Roles</th>
+<th>Request Body</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/api/comments/</code></td>
+<td>Add comment</td>
+<td>Yes</td>
+<td>All</td>
+<td><code>{content, task_id}</code></td>
+<td><code>201 Created</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/attachments/</code></td>
+<td>Upload file</td>
+<td>Yes</td>
+<td>All but Client</td>
+<td><code>multipart/form-data</code></td>
+<td><code>201 Created</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Reports &amp; Misc</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Endpoint</th>
+<th>Description</th>
+<th>Auth</th>
+<th>Roles</th>
+<th>Request Body</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/dashboard/stats/</code></td>
+<td>Get dash metrics</td>
+<td>Yes</td>
+<td>All</td>
+<td>None</td>
+<td><code>200 {stats}</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/activities/</code></td>
+<td>Get activity feed</td>
+<td>Yes</td>
+<td>All</td>
+<td>None</td>
+<td><code>200 [Activity]</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/attachments/</code></td>
+<td>Get files list</td>
+<td>Yes</td>
+<td>All</td>
+<td>None</td>
+<td><code>200 [Attachment]</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/search/?q=</code></td>
+<td>Global search</td>
+<td>Yes</td>
+<td>All</td>
+<td>None</td>
+<td><code>200 {results}</code></td>
+</tr>
+</tbody>
+</table>
+    </div>
+    <script>
+        // Convert language-mermaid blocks to mermaid divs
+        document.querySelectorAll('code.language-mermaid').forEach(function(el) {
+            var pre = el.parentNode;
+            if (pre.tagName === 'PRE') {
+                var div = document.createElement('div');
+                div.className = 'mermaid';
+                div.textContent = el.textContent;
+                pre.parentNode.replaceChild(div, pre);
+            }
+        });
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+</body>
+</html>

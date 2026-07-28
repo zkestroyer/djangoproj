@@ -83,6 +83,32 @@ const Reports = () => {
     );
   }
 
+  const handleExportCSV = () => {
+    let csvContent = "data:text/csv;charset=utf-8,";
+    if (reportType === 'projects') {
+      csvContent += "ID,Name,Status,Progress,Due Date\n";
+      projects.forEach(p => {
+        csvContent += `${p.id},"${p.name}",${p.status},${p.progress || 0},${p.end_date}\n`;
+      });
+    } else if (reportType === 'tasks') {
+      csvContent += "ID,Title,Status,Priority,Due Date\n";
+      tasks.forEach(t => {
+        csvContent += `${t.id},"${t.title}",${t.status},${t.priority},${t.due_date}\n`;
+      });
+    }
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `${reportType}_report.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const handleExportPDF = () => {
+    window.print();
+  };
+
   return (
     <div className="page-layout">
       <div className="page-header-row">
@@ -91,8 +117,8 @@ const Reports = () => {
           <p className="page-subtitle">Analyze project and team performance</p>
         </div>
         <div className="header-actions">
-          <Button variant="outline" icon={<MdDownload />}>Export PDF</Button>
-          <Button variant="primary" icon={<MdDownload />}>Export CSV</Button>
+          <Button variant="outline" icon={<MdDownload />} onClick={handleExportPDF}>Export PDF</Button>
+          <Button variant="primary" icon={<MdDownload />} onClick={handleExportCSV}>Export CSV</Button>
         </div>
       </div>
 

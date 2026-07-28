@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class_Diagram</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; padding: 2rem; max-width: 900px; margin: 0 auto; color: #333; }
+        pre { background: #f6f8fa; padding: 16px; border-radius: 6px; overflow: auto; }
+        code { font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace; background: #f6f8fa; padding: 0.2em 0.4em; border-radius: 6px; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 16px; }
+        th, td { border: 1px solid #d0d7de; padding: 6px 13px; }
+        th { background-color: #f6f8fa; }
+        blockquote { border-left: 0.25em solid #d0d7de; color: #656d76; padding: 0 1em; margin: 0; }
+        img { max-width: 100%; box-sizing: content-box; }
+    </style>
+    <!-- Mermaid for diagrams -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+    <div id="content">
+        <h1>Class Diagram</h1>
+<h2>Smart Project Management (SPM) Platform</h2>
+<pre><code class="language-mermaid">classDiagram
+    class User {
+        +UUID id
+        +String email
+        +String password
+        +String first_name
+        +String last_name
+        +String role
+        +String avatar
+        +String phone
+        +Text bio
+        +login()
+        +change_password()
+    }
+
+    class Company {
+        +UUID id
+        +String name
+        +String logo
+        +String address
+        +String website
+        +Text description
+        +get_projects()
+    }
+
+    class Team {
+        +UUID id
+        +String name
+        +Text description
+        +add_member()
+        +remove_member()
+    }
+
+    class TeamMembership {
+        +UUID id
+        +DateTime joined_at
+    }
+
+    class Project {
+        +UUID id
+        +String name
+        +Text description
+        +Date start_date
+        +Date end_date
+        +Decimal budget
+        +String status
+        +String priority
+        +archive()
+        +restore()
+    }
+
+    class Milestone {
+        +UUID id
+        +String title
+        +Text description
+        +Date due_date
+        +String status
+    }
+
+    class Task {
+        +UUID id
+        +String title
+        +Text description
+        +String priority
+        +String status
+        +Date due_date
+        +Float estimated_hours
+        +Float actual_hours
+        +Integer order
+        +update_status()
+        +log_time()
+    }
+
+    class Subtask {
+        +UUID id
+        +String title
+        +Boolean is_completed
+        +toggle_completion()
+    }
+
+    class Label {
+        +UUID id
+        +String name
+        +String color
+    }
+
+    class Comment {
+        +UUID id
+        +Text content
+        +DateTime created_at
+    }
+
+    class Attachment {
+        +UUID id
+        +File file
+        +String filename
+        +String file_type
+        +Integer size
+        +download()
+    }
+
+    class Notification {
+        +UUID id
+        +String message
+        +String notification_type
+        +Boolean is_read
+        +mark_as_read()
+    }
+
+    class ActivityLog {
+        +UUID id
+        +String action
+        +Text description
+        +String ip_address
+        +DateTime timestamp
+    }
+
+    User &quot;*&quot; -- &quot;1&quot; Company : belongs to
+    User &quot;1&quot; -- &quot;*&quot; Team : manages (Team Lead)
+    Team &quot;*&quot; -- &quot;1&quot; Company : belongs to
+    User &quot;1&quot; -- &quot;*&quot; TeamMembership : has
+    Team &quot;1&quot; -- &quot;*&quot; TeamMembership : contains
+    Project &quot;*&quot; -- &quot;1&quot; Company : belongs to
+    Project &quot;*&quot; -- &quot;1&quot; Team : assigned to
+    Project &quot;*&quot; -- &quot;1&quot; User : client
+    Project &quot;*&quot; -- &quot;1&quot; User : created by
+    Milestone &quot;*&quot; -- &quot;1&quot; Project : part of
+    Task &quot;*&quot; -- &quot;1&quot; Project : belongs to
+    Task &quot;*&quot; -- &quot;1&quot; User : assigned to
+    Task &quot;*&quot; -- &quot;1&quot; User : created by
+    Task &quot;*&quot; -- &quot;*&quot; Label : has
+    Subtask &quot;*&quot; -- &quot;1&quot; Task : part of
+    Comment &quot;*&quot; -- &quot;1&quot; Task : on
+    Comment &quot;*&quot; -- &quot;1&quot; User : by
+    Comment &quot;*&quot; -- &quot;1&quot; Comment : replies to
+    Attachment &quot;*&quot; -- &quot;1&quot; Task : on
+    Attachment &quot;*&quot; -- &quot;1&quot; Project : on
+    Attachment &quot;*&quot; -- &quot;1&quot; User : uploaded by
+    Notification &quot;*&quot; -- &quot;1&quot; User : for
+    Notification &quot;*&quot; -- &quot;0..1&quot; Project : related to
+    Notification &quot;*&quot; -- &quot;0..1&quot; Task : related to
+    ActivityLog &quot;*&quot; -- &quot;1&quot; User : performed by
+    ActivityLog &quot;*&quot; -- &quot;0..1&quot; Project : related to
+    ActivityLog &quot;*&quot; -- &quot;0..1&quot; Task : related to
+</code></pre>
+    </div>
+    <script>
+        // Convert language-mermaid blocks to mermaid divs
+        document.querySelectorAll('code.language-mermaid').forEach(function(el) {
+            var pre = el.parentNode;
+            if (pre.tagName === 'PRE') {
+                var div = document.createElement('div');
+                div.className = 'mermaid';
+                div.textContent = el.textContent;
+                pre.parentNode.replaceChild(div, pre);
+            }
+        });
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+</body>
+</html>

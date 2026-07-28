@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database_Tables</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; padding: 2rem; max-width: 900px; margin: 0 auto; color: #333; }
+        pre { background: #f6f8fa; padding: 16px; border-radius: 6px; overflow: auto; }
+        code { font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace; background: #f6f8fa; padding: 0.2em 0.4em; border-radius: 6px; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 16px; }
+        th, td { border: 1px solid #d0d7de; padding: 6px 13px; }
+        th { background-color: #f6f8fa; }
+        blockquote { border-left: 0.25em solid #d0d7de; color: #656d76; padding: 0 1em; margin: 0; }
+        img { max-width: 100%; box-sizing: content-box; }
+    </style>
+    <!-- Mermaid for diagrams -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+    <div id="content">
+        <h1>Database Tables</h1>
+<h2>Smart Project Management (SPM) Platform</h2>
+<h3>1. User</h3>
+<table>
+<thead>
+<tr>
+<th>Field Name</th>
+<th>Data Type</th>
+<th>Constraints</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>UUID</td>
+<td>PRIMARY KEY</td>
+<td>uuid4</td>
+<td>Unique identifier for the user</td>
+</tr>
+<tr>
+<td>email</td>
+<td>VARCHAR(255)</td>
+<td>UNIQUE, NOT NULL</td>
+<td>-</td>
+<td>User's email address</td>
+</tr>
+<tr>
+<td>password</td>
+<td>VARCHAR(255)</td>
+<td>NOT NULL</td>
+<td>-</td>
+<td>Hashed password</td>
+</tr>
+<tr>
+<td>first_name</td>
+<td>VARCHAR(100)</td>
+<td>NOT NULL</td>
+<td>-</td>
+<td>User's first name</td>
+</tr>
+<tr>
+<td>last_name</td>
+<td>VARCHAR(100)</td>
+<td>NOT NULL</td>
+<td>-</td>
+<td>User's last name</td>
+</tr>
+<tr>
+<td>role</td>
+<td>VARCHAR(50)</td>
+<td>NOT NULL</td>
+<td>'Developer'</td>
+<td>User role (e.g., Admin, Developer)</td>
+</tr>
+<tr>
+<td>company_id</td>
+<td>UUID</td>
+<td>FOREIGN KEY</td>
+<td>NULL</td>
+<td>Link to Company</td>
+</tr>
+<tr>
+<td>avatar</td>
+<td>VARCHAR(255)</td>
+<td>NULL</td>
+<td>NULL</td>
+<td>URL to profile picture</td>
+</tr>
+<tr>
+<td>phone</td>
+<td>VARCHAR(20)</td>
+<td>NULL</td>
+<td>NULL</td>
+<td>Contact number</td>
+</tr>
+<tr>
+<td>bio</td>
+<td>TEXT</td>
+<td>NULL</td>
+<td>NULL</td>
+<td>Short biography</td>
+</tr>
+</tbody>
+</table>
+<h3>2. Company</h3>
+<table>
+<thead>
+<tr>
+<th>Field Name</th>
+<th>Data Type</th>
+<th>Constraints</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>UUID</td>
+<td>PRIMARY KEY</td>
+<td>uuid4</td>
+<td>Unique identifier</td>
+</tr>
+<tr>
+<td>name</td>
+<td>VARCHAR(255)</td>
+<td>NOT NULL</td>
+<td>-</td>
+<td>Company name</td>
+</tr>
+<tr>
+<td>logo</td>
+<td>VARCHAR(255)</td>
+<td>NULL</td>
+<td>NULL</td>
+<td>URL to company logo</td>
+</tr>
+<tr>
+<td>address</td>
+<td>VARCHAR(500)</td>
+<td>NULL</td>
+<td>NULL</td>
+<td>Physical address</td>
+</tr>
+<tr>
+<td>website</td>
+<td>VARCHAR(255)</td>
+<td>NULL</td>
+<td>NULL</td>
+<td>Company website</td>
+</tr>
+<tr>
+<td>description</td>
+<td>TEXT</td>
+<td>NULL</td>
+<td>NULL</td>
+<td>About the company</td>
+</tr>
+</tbody>
+</table>
+<h3>3. Team</h3>
+<table>
+<thead>
+<tr>
+<th>Field Name</th>
+<th>Data Type</th>
+<th>Constraints</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>UUID</td>
+<td>PRIMARY KEY</td>
+<td>uuid4</td>
+<td>Unique identifier</td>
+</tr>
+<tr>
+<td>name</td>
+<td>VARCHAR(100)</td>
+<td>NOT NULL</td>
+<td>-</td>
+<td>Team name</td>
+</tr>
+<tr>
+<td>description</td>
+<td>TEXT</td>
+<td>NULL</td>
+<td>NULL</td>
+<td>Team description</td>
+</tr>
+<tr>
+<td>company_id</td>
+<td>UUID</td>
+<td>FOREIGN KEY, NOT NULL</td>
+<td>-</td>
+<td>Link to Company</td>
+</tr>
+<tr>
+<td>manager_id</td>
+<td>UUID</td>
+<td>FOREIGN KEY</td>
+<td>NULL</td>
+<td>Link to User (Team Lead)</td>
+</tr>
+</tbody>
+</table>
+<h3>4. Project</h3>
+<table>
+<thead>
+<tr>
+<th>Field Name</th>
+<th>Data Type</th>
+<th>Constraints</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>UUID</td>
+<td>PRIMARY KEY</td>
+<td>uuid4</td>
+<td>Unique identifier</td>
+</tr>
+<tr>
+<td>name</td>
+<td>VARCHAR(200)</td>
+<td>NOT NULL</td>
+<td>-</td>
+<td>Project name</td>
+</tr>
+<tr>
+<td>description</td>
+<td>TEXT</td>
+<td>NULL</td>
+<td>NULL</td>
+<td>Project details</td>
+</tr>
+<tr>
+<td>company_id</td>
+<td>UUID</td>
+<td>FOREIGN KEY, NOT NULL</td>
+<td>-</td>
+<td>Link to Company</td>
+</tr>
+<tr>
+<td>team_id</td>
+<td>UUID</td>
+<td>FOREIGN KEY</td>
+<td>NULL</td>
+<td>Assigned team</td>
+</tr>
+<tr>
+<td>start_date</td>
+<td>DATE</td>
+<td>NULL</td>
+<td>NULL</td>
+<td>Project start date</td>
+</tr>
+<tr>
+<td>end_date</td>
+<td>DATE</td>
+<td>NULL</td>
+<td>NULL</td>
+<td>Estimated completion date</td>
+</tr>
+<tr>
+<td>budget</td>
+<td>DECIMAL(12,2)</td>
+<td>NULL</td>
+<td>0.00</td>
+<td>Allocated budget</td>
+</tr>
+<tr>
+<td>status</td>
+<td>VARCHAR(50)</td>
+<td>NOT NULL</td>
+<td>'planning'</td>
+<td>Current status</td>
+</tr>
+<tr>
+<td>priority</td>
+<td>VARCHAR(50)</td>
+<td>NOT NULL</td>
+<td>'medium'</td>
+<td>Importance level</td>
+</tr>
+<tr>
+<td>client_id</td>
+<td>UUID</td>
+<td>FOREIGN KEY</td>
+<td>NULL</td>
+<td>Link to User (Client)</td>
+</tr>
+<tr>
+<td>created_by_id</td>
+<td>UUID</td>
+<td>FOREIGN KEY, NOT NULL</td>
+<td>-</td>
+<td>User who created project</td>
+</tr>
+</tbody>
+</table>
+<h3>5. Task</h3>
+<table>
+<thead>
+<tr>
+<th>Field Name</th>
+<th>Data Type</th>
+<th>Constraints</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>UUID</td>
+<td>PRIMARY KEY</td>
+<td>uuid4</td>
+<td>Unique identifier</td>
+</tr>
+<tr>
+<td>title</td>
+<td>VARCHAR(255)</td>
+<td>NOT NULL</td>
+<td>-</td>
+<td>Task title</td>
+</tr>
+<tr>
+<td>description</td>
+<td>TEXT</td>
+<td>NULL</td>
+<td>NULL</td>
+<td>Task details</td>
+</tr>
+<tr>
+<td>project_id</td>
+<td>UUID</td>
+<td>FOREIGN KEY, NOT NULL</td>
+<td>-</td>
+<td>Link to Project</td>
+</tr>
+<tr>
+<td>assigned_to_id</td>
+<td>UUID</td>
+<td>FOREIGN KEY</td>
+<td>NULL</td>
+<td>User handling the task</td>
+</tr>
+<tr>
+<td>created_by_id</td>
+<td>UUID</td>
+<td>FOREIGN KEY, NOT NULL</td>
+<td>-</td>
+<td>User who created task</td>
+</tr>
+<tr>
+<td>priority</td>
+<td>VARCHAR(50)</td>
+<td>NOT NULL</td>
+<td>'medium'</td>
+<td>Task priority</td>
+</tr>
+<tr>
+<td>status</td>
+<td>VARCHAR(50)</td>
+<td>NOT NULL</td>
+<td>'pending'</td>
+<td>Task progress status</td>
+</tr>
+<tr>
+<td>due_date</td>
+<td>DATE</td>
+<td>NULL</td>
+<td>NULL</td>
+<td>Deadline</td>
+</tr>
+<tr>
+<td>estimated_hours</td>
+<td>FLOAT</td>
+<td>NULL</td>
+<td>0.0</td>
+<td>Expected time to complete</td>
+</tr>
+<tr>
+<td>actual_hours</td>
+<td>FLOAT</td>
+<td>NULL</td>
+<td>0.0</td>
+<td>Time spent</td>
+</tr>
+<tr>
+<td>order</td>
+<td>INTEGER</td>
+<td>NOT NULL</td>
+<td>0</td>
+<td>Position in Kanban board</td>
+</tr>
+</tbody>
+</table>
+<p><em>(Additional tables follow the same standard constraint and typing formats as defined in the ER Diagram.)</em></p>
+    </div>
+    <script>
+        // Convert language-mermaid blocks to mermaid divs
+        document.querySelectorAll('code.language-mermaid').forEach(function(el) {
+            var pre = el.parentNode;
+            if (pre.tagName === 'PRE') {
+                var div = document.createElement('div');
+                div.className = 'mermaid';
+                div.textContent = el.textContent;
+                pre.parentNode.replaceChild(div, pre);
+            }
+        });
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+</body>
+</html>

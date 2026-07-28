@@ -15,13 +15,26 @@ const ResetPassword = () => {
     if (formData.password !== formData.confirmPassword) {
       return toast.error('Passwords do not match');
     }
+    
+    const params = new URLSearchParams(window.location.search);
+    const uid = params.get('uid');
+    const token = params.get('token');
+    
+    if (!uid || !token) {
+      return toast.error('Invalid password reset link');
+    }
+    
     setLoading(true);
     try {
-      await resetPassword(formData);
+      await resetPassword({
+        uid,
+        token,
+        password: formData.password
+      });
       toast.success('Password reset successfully');
       navigate('/login');
     } catch (err) {
-      toast.error('Failed to reset password');
+      toast.error(err.response?.data?.error || 'Failed to reset password');
     } finally {
       setLoading(false);
     }

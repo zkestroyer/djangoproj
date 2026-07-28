@@ -18,6 +18,11 @@ SPM is a complete, modern web-based Project Management & Team Collaboration Plat
 
 ## Getting Started
 
+### Demo Credentials
+For testing and demonstration purposes, the following credentials have been provisioned under the company workspace **NovaTech**:
+- **Super Admin**: `admin@novatech.com` / `password123`
+- **Employee (Developer)**: `employee@novatech.com` / `password123`
+
 ### 1. Backend Setup
 ```bash
 cd backend

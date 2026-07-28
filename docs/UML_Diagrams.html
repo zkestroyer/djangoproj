@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UML_Diagrams</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; padding: 2rem; max-width: 900px; margin: 0 auto; color: #333; }
+        pre { background: #f6f8fa; padding: 16px; border-radius: 6px; overflow: auto; }
+        code { font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace; background: #f6f8fa; padding: 0.2em 0.4em; border-radius: 6px; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 16px; }
+        th, td { border: 1px solid #d0d7de; padding: 6px 13px; }
+        th { background-color: #f6f8fa; }
+        blockquote { border-left: 0.25em solid #d0d7de; color: #656d76; padding: 0 1em; margin: 0; }
+        img { max-width: 100%; box-sizing: content-box; }
+    </style>
+    <!-- Mermaid for diagrams -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+    <div id="content">
+        <h1>UML Diagrams</h1>
+<h2>Smart Project Management (SPM) Platform</h2>
+<h3>1. Use Case Diagram</h3>
+<pre><code class="language-mermaid">usecaseDiagram
+    actor SuperAdmin
+    actor ProjectManager
+    actor TeamLead
+    actor Developer
+    actor Client
+
+    usecase &quot;Manage Companies&quot; as UC1
+    usecase &quot;Manage Users&quot; as UC2
+    usecase &quot;Manage Projects&quot; as UC3
+    usecase &quot;Manage Teams&quot; as UC4
+    usecase &quot;Manage Tasks&quot; as UC5
+    usecase &quot;Add Comments&quot; as UC6
+    usecase &quot;Upload Attachments&quot; as UC7
+    usecase &quot;View Reports&quot; as UC8
+    usecase &quot;View Project Progress&quot; as UC9
+
+    SuperAdmin --&gt; UC1
+    SuperAdmin --&gt; UC2
+    ProjectManager --&gt; UC3
+    ProjectManager --&gt; UC4
+    ProjectManager --&gt; UC8
+    TeamLead --&gt; UC4
+    TeamLead --&gt; UC5
+    Developer --&gt; UC5
+    Developer --&gt; UC6
+    Developer --&gt; UC7
+    Client --&gt; UC9
+    Client --&gt; UC6
+</code></pre>
+<h3>2. Task Lifecycle Activity Diagram</h3>
+<pre><code class="language-mermaid">stateDiagram-v2
+    [*] --&gt; Pending : Task Created
+    Pending --&gt; InProgress : Developer Starts Task
+    InProgress --&gt; OnHold : Blocker Identified
+    OnHold --&gt; InProgress : Blocker Resolved
+    InProgress --&gt; Testing : Developer Finishes Coding
+    Testing --&gt; InProgress : Bugs Found
+    Testing --&gt; Completed : QA Passed
+    Pending --&gt; Cancelled : Task No Longer Needed
+    InProgress --&gt; Cancelled : Task Deprecated
+    Completed --&gt; [*]
+    Cancelled --&gt; [*]
+</code></pre>
+<h3>3. Component Diagram</h3>
+<pre><code class="language-mermaid">graph TD
+    subgraph Frontend
+        UI[UI Components]
+        State[State Management / Redux]
+        APIClient[Axios API Client]
+        UI --&gt; State
+        State --&gt; APIClient
+    end
+
+    subgraph Backend
+        Router[URL Router]
+        Views[Views / ViewSets]
+        Serializers[Serializers]
+        Models[Django ORM Models]
+        Router --&gt; Views
+        Views --&gt; Serializers
+        Serializers --&gt; Models
+    end
+
+    APIClient -.-&gt;|HTTP/JSON| Router
+    Models -.-&gt;|SQL| Database[(PostgreSQL)]
+</code></pre>
+    </div>
+    <script>
+        // Convert language-mermaid blocks to mermaid divs
+        document.querySelectorAll('code.language-mermaid').forEach(function(el) {
+            var pre = el.parentNode;
+            if (pre.tagName === 'PRE') {
+                var div = document.createElement('div');
+                div.className = 'mermaid';
+                div.textContent = el.textContent;
+                pre.parentNode.replaceChild(div, pre);
+            }
+        });
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+</body>
+</html>

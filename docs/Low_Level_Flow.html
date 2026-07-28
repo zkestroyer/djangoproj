@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Low_Level_Flow</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; padding: 2rem; max-width: 900px; margin: 0 auto; color: #333; }
+        pre { background: #f6f8fa; padding: 16px; border-radius: 6px; overflow: auto; }
+        code { font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace; background: #f6f8fa; padding: 0.2em 0.4em; border-radius: 6px; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 16px; }
+        th, td { border: 1px solid #d0d7de; padding: 6px 13px; }
+        th { background-color: #f6f8fa; }
+        blockquote { border-left: 0.25em solid #d0d7de; color: #656d76; padding: 0 1em; margin: 0; }
+        img { max-width: 100%; box-sizing: content-box; }
+    </style>
+    <!-- Mermaid for diagrams -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+    <div id="content">
+        <h1>Low-Level System Flow</h1>
+<h2>Smart Project Management (SPM) Platform</h2>
+<h3>1. User Login Flow</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant User
+    participant Frontend
+    participant AuthAPI as API /auth/token/
+    participant DB
+
+    User-&gt;&gt;Frontend: Enters Email &amp; Password
+    Frontend-&gt;&gt;AuthAPI: POST {email, password}
+    AuthAPI-&gt;&gt;DB: Query User by Email
+    DB--&gt;&gt;AuthAPI: User Record
+    AuthAPI-&gt;&gt;AuthAPI: Verify Password Hash
+    alt Password Correct
+        AuthAPI--&gt;&gt;Frontend: 200 OK {access_token, refresh_token}
+        Frontend-&gt;&gt;Frontend: Store tokens securely
+        Frontend-&gt;&gt;User: Redirect to Dashboard
+    else Password Incorrect
+        AuthAPI--&gt;&gt;Frontend: 401 Unauthorized
+        Frontend-&gt;&gt;User: Show Error Message
+    end
+</code></pre>
+<h3>2. Project Creation Flow</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant PM as Project Manager
+    participant Frontend
+    participant ProjectAPI as API /projects/
+    participant DB
+
+    PM-&gt;&gt;Frontend: Fills Project Form &amp; Submits
+    Frontend-&gt;&gt;ProjectAPI: POST /projects/ (Header: Bearer Token)
+    ProjectAPI-&gt;&gt;ProjectAPI: Validate Token &amp; PM Role
+    ProjectAPI-&gt;&gt;DB: Insert Project Record
+    DB--&gt;&gt;ProjectAPI: Created Project ID
+    ProjectAPI-&gt;&gt;DB: Log Activity (ActivityLog)
+    ProjectAPI--&gt;&gt;Frontend: 201 Created {project_data}
+    Frontend-&gt;&gt;PM: Show Success &amp; Update List
+</code></pre>
+<h3>3. Task Creation &amp; Assignment Flow</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant TL as Team Lead
+    participant API as API /tasks/
+    participant NotifAPI as API /notifications/
+    participant DB
+
+    TL-&gt;&gt;API: POST /tasks/ {title, project_id, assigned_to_id}
+    API-&gt;&gt;API: Check Permissions
+    API-&gt;&gt;DB: Create Task
+    DB--&gt;&gt;API: Task Created
+    API-&gt;&gt;DB: Create Notification for Assigned User
+    API-&gt;&gt;DB: Log Activity
+    API--&gt;&gt;TL: 201 Created
+</code></pre>
+<h3>4. Kanban Drag and Drop Flow</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant Dev as Developer
+    participant Frontend
+    participant API as API /tasks/{id}/update_status/
+
+    Dev-&gt;&gt;Frontend: Drags task from &quot;Pending&quot; to &quot;In Progress&quot;
+    Frontend-&gt;&gt;Frontend: Optimistic UI Update
+    Frontend-&gt;&gt;API: PATCH {status: &quot;in_progress&quot;}
+    API-&gt;&gt;API: Validate Status Transition
+    API-&gt;&gt;API: Update Task Status in DB
+    alt Success
+        API--&gt;&gt;Frontend: 200 OK
+    else Error
+        API--&gt;&gt;Frontend: 400 Bad Request
+        Frontend-&gt;&gt;Frontend: Revert UI Update
+        Frontend-&gt;&gt;Dev: Show Error
+    end
+</code></pre>
+    </div>
+    <script>
+        // Convert language-mermaid blocks to mermaid divs
+        document.querySelectorAll('code.language-mermaid').forEach(function(el) {
+            var pre = el.parentNode;
+            if (pre.tagName === 'PRE') {
+                var div = document.createElement('div');
+                div.className = 'mermaid';
+                div.textContent = el.textContent;
+                pre.parentNode.replaceChild(div, pre);
+            }
+        });
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+</body>
+</html>

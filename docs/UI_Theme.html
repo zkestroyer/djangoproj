@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UI_Theme</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; line-height: 1.6; padding: 2rem; max-width: 900px; margin: 0 auto; color: #333; }
+        pre { background: #f6f8fa; padding: 16px; border-radius: 6px; overflow: auto; }
+        code { font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace; background: #f6f8fa; padding: 0.2em 0.4em; border-radius: 6px; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 16px; }
+        th, td { border: 1px solid #d0d7de; padding: 6px 13px; }
+        th { background-color: #f6f8fa; }
+        blockquote { border-left: 0.25em solid #d0d7de; color: #656d76; padding: 0 1em; margin: 0; }
+        img { max-width: 100%; box-sizing: content-box; }
+    </style>
+    <!-- Mermaid for diagrams -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+    <div id="content">
+        <h1>UI Theme &amp; Design System</h1>
+<h2>Smart Project Management (SPM) Platform</h2>
+<h3>1. Color Palette</h3>
+<p>The platform uses a modern, vibrant, yet professional color scheme.</p>
+<ul>
+<li><strong>Primary</strong>: Blue <code>#2563EB</code> (Used for primary buttons, active states, main navigation accents)</li>
+<li><strong>Secondary</strong>: Slate <code>#0F172A</code> (Used for text, sidebar backgrounds, dark mode surfaces)</li>
+<li><strong>Background (Light)</strong>: Slate-50 <code>#F8FAFC</code> (Used for main app background in light mode)</li>
+<li><strong>Surface (Light)</strong>: White <code>#FFFFFF</code> (Used for cards, modals, dropdowns)</li>
+<li><strong>Accent/Success</strong>: Green <code>#22C55E</code> (Used for completed tasks, success toasts, positive metrics)</li>
+<li><strong>Warning</strong>: Amber <code>#F59E0B</code> (Used for approaching deadlines, on-hold statuses)</li>
+<li><strong>Danger/Error</strong>: Red <code>#EF4444</code> (Used for overdue tasks, delete actions, error messages)</li>
+</ul>
+<h3>2. Typography</h3>
+<ul>
+<li><strong>Font Family</strong>: <code>Inter</code>, sans-serif (Google Fonts). Chosen for its excellent legibility in UI contexts, especially for numbers and dense data.</li>
+<li><strong>Headings</strong>: Bold (700 weight), Slate <code>#0F172A</code>.</li>
+<li><strong>Body Text</strong>: Regular (400 weight), Gray <code>#475569</code>. Sizes range from 12px (small labels) to 16px (standard body).</li>
+</ul>
+<h3>3. Spacing System</h3>
+<ul>
+<li>Based on a standard 4px grid (e.g., 4px, 8px, 12px, 16px, 24px, 32px).</li>
+<li>Standard padding for cards: <code>16px</code> or <code>24px</code>.</li>
+<li>Gap between form elements: <code>16px</code>.</li>
+</ul>
+<h3>4. Component Guidelines</h3>
+<ul>
+<li><strong>Buttons</strong>: Rounded corners (<code>border-radius: 6px</code> or <code>8px</code>). Hover states should slightly darken the background color and add a subtle box-shadow.</li>
+<li><strong>Inputs</strong>: Light gray borders (<code>#CBD5E1</code>). Focus states should change the border to the Primary Blue and add a subtle primary-colored ring.</li>
+<li><strong>Cards (Kanban)</strong>: White background, subtle shadow (<code>box-shadow: 0 1px 3px rgba(0,0,0,0.1)</code>). Hovering over a draggable card elevates the shadow.</li>
+</ul>
+<h3>5. Dark Mode</h3>
+<ul>
+<li><strong>Background</strong>: Deep Slate <code>#020617</code></li>
+<li><strong>Surfaces</strong>: Slate <code>#0F172A</code></li>
+<li><strong>Text</strong>: Slate-200 <code>#E2E8F0</code></li>
+<li><strong>Borders</strong>: Slate-800 <code>#1E293B</code></li>
+</ul>
+    </div>
+    <script>
+        // Convert language-mermaid blocks to mermaid divs
+        document.querySelectorAll('code.language-mermaid').forEach(function(el) {
+            var pre = el.parentNode;
+            if (pre.tagName === 'PRE') {
+                var div = document.createElement('div');
+                div.className = 'mermaid';
+                div.textContent = el.textContent;
+                pre.parentNode.replaceChild(div, pre);
+            }
+        });
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+</body>
+</html>

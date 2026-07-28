@@ -11,3 +11,6 @@ export const getSubtasks = (params) => api.get('/subtasks/', { params });
 export const createSubtask = (data) => api.post('/subtasks/', data);
 export const updateSubtask = (id, data) => api.put(`/subtasks/${id}/`, data);
 export const deleteSubtask = (id) => api.delete(`/subtasks/${id}/`);
+
+export const getComments = (taskId) => api.get('/comments/', { params: { task: taskId } });
+export const createComment = (data) => api.post('/comments/', data);

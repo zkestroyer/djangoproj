@@ -34,7 +34,11 @@ const MainLayout = () => {
           isMobile={isMobile} 
         />
         <main className="page-content fadeIn">
-          <Outlet />
+          <div className="page-content-inner">
+            <div className="outlet-container">
+              <Outlet />
+            </div>
+          </div>
         </main>
       </div>
       {/* Mobile overlay */}

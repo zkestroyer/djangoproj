@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { MdFolderOpen, MdTaskAlt, MdPeople, MdTrendingUp } from 'react-icons/md';
+import { motion } from 'framer-motion';
+import { FolderKanban, CheckSquare, Users, TrendingUp, Calendar as CalendarIcon, Filter, Globe, Smartphone, LayoutGrid, ShoppingCart, ChevronDown, ArrowRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 import StatCard from '../components/Dashboard/StatCard';
 import ProjectChart from '../components/Dashboard/ProjectChart';
 import TaskPieChart from '../components/Dashboard/TaskPieChart';
@@ -8,99 +11,210 @@ import DeadlineWidget from '../components/Dashboard/DeadlineWidget';
 import LoadingSkeleton from '../components/Common/LoadingSkeleton';
 import './Dashboard.css';
 
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1 }
+  }
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } }
+};
+
 const Dashboard = () => {
   const [loading, setLoading] = useState(true);
+  const [statsData, setStatsData] = useState({ projects: 0, tasks: 0, teams: 0, overdue: 0, project_chart_data: [], task_chart_data: [], upcoming_deadlines: [], top_projects: [] });
+  const [recentActivities, setRecentActivities] = useState([]);
+  const navigate = useNavigate();
+  const { user } = useAuth();
   
-  // Mock Data
-  const stats = [
-    { title: 'Active Projects', value: '12', icon: MdFolderOpen, trend: '+2 this week', variant: 'blue' },
-    { title: 'Total Tasks', value: '148', icon: MdTaskAlt, trend: '+15% from last month', variant: 'green' },
-    { title: 'Team Members', value: '24', icon: MdPeople, trend: '+3 new', variant: 'purple' },
-    { title: 'Completion Rate', value: '87%', icon: MdTrendingUp, trend: '+5%', variant: 'orange' },
-  ];
-
-  const projectData = [
-    { name: 'Alpha', count: 12 },
-    { name: 'Beta', count: 19 },
-    { name: 'Gamma', count: 8 },
-    { name: 'Delta', count: 15 },
-  ];
-
-  const taskData = [
-    { name: 'Pending', value: 40 },
-    { name: 'In Progress', value: 30 },
-    { name: 'Testing', value: 20 },
-    { name: 'Completed', value: 58 },
-  ];
-
-  const activities = [
-    { id: 1, user: { firstName: 'Alice', lastName: 'Smith' }, action: 'completed task', target: 'Update API docs', time: '2 hours ago' },
-    { id: 2, user: { firstName: 'Bob', lastName: 'Jones' }, action: 'commented on', target: 'Frontend UI', time: '4 hours ago' },
-    { id: 3, user: { firstName: 'Charlie', lastName: 'Brown' }, action: 'created project', target: 'Mobile App', time: '1 day ago' },
-  ];
-
-  const deadlines = [
-    { id: 1, taskName: 'Finalize Assets', projectName: 'Marketing Site', dueDate: new Date().toISOString() },
-    { id: 2, taskName: 'Security Audit', projectName: 'Core API', dueDate: new Date(Date.now() + 86400000 * 2).toISOString() },
-    { id: 3, taskName: 'Deploy V2', projectName: 'Mobile App', dueDate: new Date(Date.now() - 86400000).toISOString() },
-  ];
-
   useEffect(() => {
-    // Simulate API fetch
-    const timer = setTimeout(() => setLoading(false), 800);
-    return () => clearTimeout(timer);
+    fetchStats();
   }, []);
+
+  const fetchStats = async () => {
+    try {
+      const { getStats } = await import('../api/dashboard');
+      const res = await getStats();
+      const data = res.data;
+      
+      setStatsData({
+        projects: data.projects_count || 0,
+        tasks: data.tasks_count || 0,
+        teams: data.teams_count || 0,
+        overdue: data.overdue_tasks || 0,
+        project_chart_data: data.project_chart_data || [],
+        task_chart_data: data.task_chart_data || [],
+        upcoming_deadlines: data.upcoming_deadlines || [],
+        top_projects: data.top_projects || []
+      });
+      setRecentActivities(data.recent_activities || []);
+    } catch (err) {
+      console.error('Failed to fetch stats', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const stats = [
+    { title: 'Active Projects', value: statsData.projects || 0, icon: FolderKanban, trend: '+2 this week', variant: 'blue' },
+    { title: 'Total Tasks', value: statsData.tasks || 0, icon: CheckSquare, trend: '+24 this week', variant: 'green' },
+    { title: 'Team Members', value: statsData.teams || 0, icon: Users, trend: '+3 this month', variant: 'purple' },
+    { title: 'Overdue Tasks', value: statsData.overdue || 0, icon: TrendingUp, trend: '-2 since yesterday', variant: 'orange' },
+  ];
+
+  const projectData = statsData?.project_chart_data || [];
+
+  const taskData = statsData?.task_chart_data || [];
+
+  const activities = recentActivities.length > 0 ? recentActivities.map((act, i) => ({
+    id: i, 
+    user: { firstName: 'User', lastName: '' }, 
+    action: act.action, 
+    target: act.description, 
+    time: new Date(act.created_at).toLocaleDateString()
+  })) : [];
+
+  const deadlines = statsData?.upcoming_deadlines || [];
+
+  const topProjects = statsData?.top_projects || [];
 
   if (loading) {
     return (
       <div className="dashboard-layout">
         <div className="bento-grid">
-          {Array(4).fill().map((_, i) => <div key={`stat-${i}`} className="bento-item-stat"><LoadingSkeleton variant="stat-card" /></div>)}
-          <div className="bento-item-chart"><LoadingSkeleton variant="card" className="chart-skeleton" /></div>
-          <div className="bento-item-chart"><LoadingSkeleton variant="card" className="chart-skeleton" /></div>
+          {Array(4).fill().map((_, i) => <div key={`stat-${i}`} className="bento-stat"><LoadingSkeleton variant="card" /></div>)}
         </div>
       </div>
     );
   }
 
   return (
-    <div className="dashboard-layout">
-      {/* Dashboard Header Section */}
-      <div className="page-header">
-        <h1 className="page-title">Dashboard Overview</h1>
-        <p className="page-subtitle">Welcome back, here's what's happening today.</p>
+    <motion.div 
+      className="dashboard-layout"
+      variants={containerVariants}
+      initial="hidden"
+      animate="show"
+    >
+      <div className="dashboard-header">
+        <div className="dashboard-greeting">
+          <h1 className="text-page">Good morning, {user?.first_name || 'User'} 👋</h1>
+          <p className="text-body" style={{ marginTop: '8px' }}>Here's what's happening with your projects today.</p>
+        </div>
+        <div className="dashboard-actions">
+          <button className="btn btn-secondary">
+            <CalendarIcon size={16} />
+            May 12 - May 19, 2025
+          </button>
+          <button className="btn btn-secondary">
+            <Filter size={16} />
+            Filter
+          </button>
+        </div>
       </div>
 
-      {/* Modern Bento Grid Layout */}
       <div className="bento-grid">
-        {/* Stat Cards (1x1 span each) */}
+        
+        {/* Top Row: Stat Cards */}
         {stats.map((stat, i) => (
-          <div className="bento-item-stat" key={i}>
+          <motion.div variants={itemVariants} className="bento-stat" key={i}>
             <StatCard {...stat} />
-          </div>
+          </motion.div>
         ))}
 
-        {/* Project Progress Chart (2x2 span) */}
-        <div className="bento-item-chart">
-          <ProjectChart data={projectData} />
-        </div>
+        {/* Middle Row */}
+        <motion.div variants={itemVariants} className="bento-chart-large premium-card">
+          <div className="widget-header">
+            <div>
+              <h3 className="text-section">Projects Overview</h3>
+              <p className="text-caption">Monthly project creation volume</p>
+            </div>
+            <button className="btn btn-secondary">
+              This Month <ChevronDown size={14} />
+            </button>
+          </div>
+          <div className="chart-container-inner">
+            <ProjectChart data={projectData} />
+          </div>
+        </motion.div>
 
-        {/* Task Distribution Donut (2x2 span) */}
-        <div className="bento-item-chart">
-          <TaskPieChart data={taskData} />
-        </div>
+        <motion.div variants={itemVariants} className="bento-chart-small premium-card">
+          <div className="widget-header">
+            <div>
+              <h3 className="text-section">Tasks by Status</h3>
+              <p className="text-caption">Current sprint breakdown</p>
+            </div>
+          </div>
+          <div className="chart-container-inner">
+            <TaskPieChart data={taskData} />
+          </div>
+        </motion.div>
 
-        {/* Recent Activity Feed (2x3 span) */}
-        <div className="bento-item-activity glass" style={{ borderRadius: '20px', padding: '0' }}>
-          <RecentActivity activities={activities} />
-        </div>
-
-        {/* Upcoming Deadlines Widget (2x3 span) */}
-        <div className="bento-item-deadlines glass" style={{ borderRadius: '20px', padding: '0' }}>
+        {/* Bottom Row */}
+        <motion.div variants={itemVariants} className="bento-widget premium-card">
+          <div className="widget-header">
+            <div>
+              <h3 className="text-section">Upcoming Deadlines</h3>
+              <p className="text-caption">Tasks due this week</p>
+            </div>
+            <button className="dashboard-btn-text" onClick={() => navigate('/tasks')}>
+              View all <ArrowRight size={14} />
+            </button>
+          </div>
           <DeadlineWidget deadlines={deadlines} />
-        </div>
+        </motion.div>
+
+        <motion.div variants={itemVariants} className="bento-widget premium-card">
+          <div className="widget-header">
+            <div>
+              <h3 className="text-section">Recent Activity</h3>
+              <p className="text-caption">Latest updates across your workspace</p>
+            </div>
+            <button className="dashboard-btn-text" onClick={() => navigate('/activity')}>
+              View all <ArrowRight size={14} />
+            </button>
+          </div>
+          <RecentActivity activities={activities} />
+        </motion.div>
+
+        <motion.div variants={itemVariants} className="bento-widget premium-card">
+          <div className="widget-header">
+            <div>
+              <h3 className="text-section">Top Projects</h3>
+              <p className="text-caption">Highest completion rates</p>
+            </div>
+            <button className="dashboard-btn-text" onClick={() => navigate('/projects')}>
+              View all <ArrowRight size={14} />
+            </button>
+          </div>
+          <div className="progress-list">
+            {topProjects.map((project, i) => {
+              const Icon = project.icon === 'globe' ? Globe : project.icon === 'smartphone' ? Smartphone : project.icon === 'layoutgrid' ? LayoutGrid : ShoppingCart;
+              return (
+                <div className="progress-item" key={i}>
+                  <div className="progress-icon" style={{ background: project.bg, color: project.color }}>
+                    <Icon size={18} />
+                  </div>
+                  <div className="progress-details">
+                    <div className="progress-header">
+                      <span className="text-card" style={{ fontSize: '15px' }}>{project.name}</span>
+                      <span className="text-body" style={{ fontSize: '13px', fontWeight: 600 }}>{project.percent}%</span>
+                    </div>
+                    <div className="progress-bar-bg">
+                      <div className="progress-bar-fill" style={{ width: `${project.percent}%`, background: project.color }} />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </motion.div>
+
       </div>
-    </div>
+    </motion.div>
   );
 };
 

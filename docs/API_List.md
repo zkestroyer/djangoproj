@@ -40,4 +40,6 @@
 | Method | Endpoint | Description | Auth | Roles | Request Body | Response |
 |---|---|---|---|---|---|---|
 | GET | `/api/dashboard/stats/` | Get dash metrics| Yes | All | None | `200 {stats}` |
+| GET | `/api/activities/` | Get activity feed | Yes | All | None | `200 [Activity]` |
+| GET | `/api/attachments/` | Get files list  | Yes | All | None | `200 [Attachment]`|
 | GET | `/api/search/?q=` | Global search | Yes | All | None | `200 {results}` |

@@ -1,46 +1,26 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import { ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import './StatCard.css';
 
 const StatCard = ({ title, value, icon: Icon, trend, variant = 'blue' }) => {
-  const [displayValue, setDisplayValue] = useState(0);
-
-  useEffect(() => {
-    let start = 0;
-    const end = parseInt(value?.toString().replace(/\D/g, '')) || 0;
-    if (start === end) {
-      setDisplayValue(value);
-      return;
-    }
-    let timer = setInterval(() => {
-      start += Math.ceil(end / 20);
-      if (start >= end) {
-        clearInterval(timer);
-        setDisplayValue(value);
-      } else {
-        setDisplayValue(start);
-      }
-    }, 50);
-    return () => clearInterval(timer);
-  }, [value]);
-
-  const isPositive = trend?.startsWith('+');
-  const isNegative = trend?.startsWith('-');
-
+  const isPositive = trend && trend.includes('+');
+  
   return (
-    <div className={`stat-card variant-${variant}`}>
-      <div className="stat-card-header">
+    <div className={`stat-card premium-card variant-${variant}`}>
+      <div className="stat-header">
         <div className="stat-icon-wrapper">
-          {Icon && <Icon className="stat-icon" />}
+          {Icon && <Icon size={24} strokeWidth={2} />}
         </div>
         {trend && (
-          <div className={`stat-trend ${isPositive ? 'positive' : isNegative ? 'negative' : ''}`}>
+          <span className={`stat-trend ${isPositive ? 'positive' : 'negative'}`}>
+            {isPositive ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}
             {trend}
-          </div>
+          </span>
         )}
       </div>
       <div className="stat-card-body">
-        <h3 className="stat-value">{displayValue}</h3>
-        <p className="stat-title">{title}</p>
+        <h3 className="text-stats stat-value">{value}</h3>
+        <p className="text-body stat-title">{title}</p>
       </div>
     </div>
   );

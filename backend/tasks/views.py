@@ -16,8 +16,21 @@ class SubtaskViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
 
 class TaskViewSet(viewsets.ModelViewSet):
-    queryset = Task.objects.all()
     permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.role == 'super_admin':
+            return Task.objects.all()
+        elif user.role == 'project_manager':
+            return Task.objects.filter(project__company=user.company)
+        elif user.role == 'team_lead':
+            return Task.objects.filter(project__team__manager=user)
+        elif user.role == 'developer':
+            return Task.objects.filter(assigned_to=user)
+        elif user.role == 'client':
+            return Task.objects.filter(project__client=user)
+        return Task.objects.none()
 
     def get_serializer_class(self):
         if self.action == 'list':

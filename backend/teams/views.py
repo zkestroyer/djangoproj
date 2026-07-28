@@ -13,16 +13,30 @@ class TeamViewSet(viewsets.ModelViewSet):
     serializer_class = TeamSerializer
     permission_classes = [IsAuthenticated]
 
+    def perform_create(self, serializer):
+        company = self.request.user.company
+        if not company:
+            from companies.models import Company
+            company = Company.objects.first()
+        serializer.save(company=company)
+
     @action(detail=True, methods=['post'])
     def add_member(self, request, pk=None):
         team = self.get_object()
         user_id = request.data.get('user_id')
         try:
             user = User.objects.get(id=user_id)
-            TeamMembership.objects.create(team=team, user=user)
+            TeamMembership.objects.get_or_create(team=team, user=user)
             return Response({'status': 'member added'})
         except User.DoesNotExist:
             return Response({'error': 'User not found'}, status=status.HTTP_404_NOT_FOUND)
+
+    @action(detail=True, methods=['get'])
+    def members(self, request, pk=None):
+        team = self.get_object()
+        memberships = TeamMembership.objects.filter(team=team).select_related('user')
+        serializer = TeamMembershipSerializer(memberships, many=True)
+        return Response(serializer.data)
 
     @action(detail=True, methods=['post'])
     def remove_member(self, request, pk=None):

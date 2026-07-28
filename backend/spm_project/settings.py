@@ -89,6 +89,7 @@ WSGI_APPLICATION = 'spm_project.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
+# SQLite Configuration (Commented out)
 # DATABASES = {
 #     'default': {
 #         'ENGINE': 'django.db.backends.sqlite3',
@@ -102,7 +103,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'spm_db',
         'USER': 'postgres',
-        'PASSWORD': 'Adeen123!',  # UPDATE THIS WITH YOUR ACTUAL POSTGRES PASSWORD
+        'PASSWORD': 'Adeen123!',
         'HOST': 'localhost',
         'PORT': '5432',
     }
@@ -165,6 +166,8 @@ CORS_ALLOWED_ORIGINS = [
     'http://127.0.0.1:5173',
     'http://localhost:5174',
     'http://127.0.0.1:5174',
+    'http://localhost:5175',
+    'http://127.0.0.1:5175',
 ]
 
 # Django REST Framework settings

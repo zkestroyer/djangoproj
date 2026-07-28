@@ -26,6 +26,11 @@ import Reports from './pages/Reports';
 import Profile from './pages/Profile';
 import Settings from './pages/Settings';
 import NotFound from './pages/NotFound';
+import PlaceholderPage from './pages/PlaceholderPage';
+import CalendarView from './pages/CalendarView';
+import Messages from './pages/Messages';
+import Files from './pages/Files';
+import Activity from './pages/Activity';
 
 const App = () => {
   return (
@@ -61,6 +66,12 @@ const App = () => {
               
               <Route path="profile" element={<Profile />} />
               <Route path="settings" element={<Settings />} />
+
+              {/* Missing Sidebar links */}
+              <Route path="calendar" element={<CalendarView />} />
+              <Route path="messages" element={<Messages />} />
+              <Route path="files" element={<Files />} />
+              <Route path="activity" element={<Activity />} />
 
               {/* 404 Route within layout */}
               <Route path="*" element={<NotFound />} />

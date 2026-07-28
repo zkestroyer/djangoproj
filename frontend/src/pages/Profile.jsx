@@ -10,8 +10,8 @@ import './Profile.css';
 const Profile = () => {
   const { user, updateProfile } = useAuth();
   const [formData, setFormData] = useState({
-    firstName: user?.firstName || '',
-    lastName: user?.lastName || '',
+    firstName: user?.first_name || '',
+    lastName: user?.last_name || '',
     email: user?.email || '',
     phone: user?.phone || '',
     bio: user?.bio || ''
@@ -55,12 +55,12 @@ const Profile = () => {
         <div className="profile-side">
           <Card className="profile-avatar-card">
             <div className="avatar-upload-container">
-              <Avatar firstName={user?.firstName} lastName={user?.lastName} size="lg" className="huge-avatar" />
+              <Avatar firstName={user?.first_name} lastName={user?.last_name} size="lg" className="huge-avatar" />
               <button className="upload-avatar-btn" title="Change Photo">
                 <MdCameraAlt />
               </button>
             </div>
-            <h3 className="profile-card-name">{user?.firstName} {user?.lastName}</h3>
+            <h3 className="profile-card-name">{user?.first_name} {user?.last_name}</h3>
             <p className="profile-card-role">{user?.role || 'User'}</p>
           </Card>
         </div>

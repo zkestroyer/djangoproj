@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MdAdd, MdViewList, MdViewKanban, MdCalendarMonth } from 'react-icons/md';
+import { toast } from 'react-hot-toast';
 import Button from '../components/Common/Button';
 import KanbanBoard from '../components/Tasks/KanbanBoard';
 import Table from '../components/Common/Table';
@@ -9,29 +10,93 @@ import PriorityBadge from '../components/Common/PriorityBadge';
 import Avatar from '../components/Common/Avatar';
 import Modal from '../components/Common/Modal';
 import TaskForm from '../components/Tasks/TaskForm';
+import TaskCalendar from '../components/Tasks/TaskCalendar';
+import { getTasks, createTask } from '../api/tasks';
+import { getProjects } from '../api/projects';
+import { getUsers } from '../api/users';
 import './Tasks.css';
-
-const mockTasks = [
-  { id: 1, title: 'Design landing page', status: 'completed', priority: 'high', dueDate: '2023-11-01', assignee: { firstName: 'Alice', lastName: 'S' }, projectName: 'Alpha' },
-  { id: 2, title: 'Implement login API', status: 'in_progress', priority: 'critical', dueDate: '2023-11-15', assignee: { firstName: 'Bob', lastName: 'J' }, projectName: 'Alpha' },
-  { id: 3, title: 'Write unit tests', status: 'pending', priority: 'medium', dueDate: '2023-11-20', assignee: null, projectName: 'Beta' },
-  { id: 4, title: 'User acceptance testing', status: 'testing', priority: 'low', dueDate: '2023-11-25', assignee: { firstName: 'Charlie', lastName: 'B' }, projectName: 'Gamma' },
-];
 
 const Tasks = () => {
   const [view, setView] = useState('kanban'); // 'list' | 'kanban' | 'calendar'
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [tasks, setTasks] = useState([]);
+  const [projects, setProjects] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [projectFilter, setProjectFilter] = useState('all');
   const navigate = useNavigate();
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+      const [tasksRes, projRes, usersRes] = await Promise.all([
+        getTasks(),
+        getProjects(),
+        getUsers()
+      ]);
+      setTasks(tasksRes.data.results || tasksRes.data);
+      setProjects(projRes.data.results || projRes.data);
+      setUsers(usersRes.data.results || usersRes.data);
+    } catch (err) {
+      setError('Failed to fetch data');
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchTasksOnly = async () => {
+    try {
+      const res = await getTasks();
+      setTasks(res.data.results || res.data);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleCreateTask = async (data) => {
+    try {
+      const payload = {
+        title: data.title,
+        description: data.description,
+        project: data.projectId,
+        assigned_to: data.assigneeId || null,
+        priority: data.priority,
+        status: data.status,
+        due_date: data.dueDate || null,
+        estimated_hours: data.estimatedHours || null
+      };
+      await createTask(payload);
+      toast.success('Task created successfully');
+      setIsModalOpen(false);
+      fetchTasksOnly(); // Refresh list
+    } catch (err) {
+      toast.error('Failed to create task');
+      console.error('Failed to create task', err);
+    }
+  };
 
   const columns = [
     { label: 'ID', key: 'id', render: (row) => <span className="task-id-cell">#{row.id}</span> },
-    { label: 'Title', key: 'title', render: (row) => <strong>{row.title}</strong> },
-    { label: 'Project', key: 'projectName' },
-    { label: 'Assignee', key: 'assignee', render: (row) => row.assignee ? <Avatar firstName={row.assignee.firstName} lastName={row.assignee.lastName} size="sm" /> : <span className="unassigned">Unassigned</span> },
+    { label: 'Title', key: 'title', render: (row) => <strong style={{cursor:'pointer'}} onClick={() => navigate(`/tasks/${row.id}`)}>{row.title}</strong> },
+    { label: 'Project', key: 'project_name', render: (row) => { const p = projects.find(pr => pr.id === row.project); return p ? p.name : 'N/A'; } },
+    { label: 'Assignee', key: 'assigned_to', render: (row) => row.assigned_to ? <Avatar firstName={row.assigned_to.first_name} lastName={row.assigned_to.last_name} size="sm" /> : <span className="unassigned">Unassigned</span> },
     { label: 'Status', key: 'status', render: (row) => <StatusBadge status={row.status} /> },
     { label: 'Priority', key: 'priority', render: (row) => <PriorityBadge priority={row.priority} /> },
-    { label: 'Due Date', key: 'dueDate' }
+    { label: 'Due Date', key: 'due_date' }
   ];
+
+  const filteredTasks = tasks.filter(task => {
+    if (statusFilter !== 'all' && task.status !== statusFilter) return false;
+    if (projectFilter !== 'all' && task.project.toString() !== projectFilter) return false;
+    return true;
+  });
 
   return (
     <div className="page-layout">
@@ -45,15 +110,19 @@ const Tasks = () => {
 
       <div className="toolbar glass">
         <div className="filter-group">
-          <select className="filter-select">
-            <option>All Projects</option>
-            <option>Alpha</option>
-            <option>Beta</option>
+          <select className="filter-select" value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)}>
+            <option value="all">All Projects</option>
+            {projects.map(p => (
+              <option key={p.id} value={p.id}>{p.name}</option>
+            ))}
           </select>
-          <select className="filter-select">
-            <option>All Statuses</option>
-            <option>Pending</option>
-            <option>In Progress</option>
+          <select className="filter-select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <option value="all">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="in_progress">In Progress</option>
+            <option value="testing">Testing</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
           </select>
         </div>
         <div className="toolbar-actions">
@@ -66,23 +135,25 @@ const Tasks = () => {
       </div>
 
       <div className="tasks-content">
-        {view === 'kanban' && <KanbanBoard tasks={mockTasks} />}
-        {view === 'list' && <Table columns={columns} data={mockTasks} />}
-        {view === 'calendar' && (
-          <div className="placeholder-view glass">
-            <MdCalendarMonth className="placeholder-icon" />
-            <h2>Calendar View</h2>
-            <p>Coming soon...</p>
-          </div>
+        {loading ? (
+          <div className="placeholder-view">Loading tasks...</div>
+        ) : error ? (
+          <div className="error-message">{error}</div>
+        ) : (
+          <>
+            {view === 'kanban' && <KanbanBoard tasks={filteredTasks} />}
+            {view === 'list' && <Table columns={columns} data={filteredTasks} />}
+            {view === 'calendar' && <TaskCalendar tasks={filteredTasks} projects={projects} />}
+          </>
         )}
       </div>
 
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Create New Task" size="md">
         <TaskForm 
-          onSubmit={(data) => { console.log(data); setIsModalOpen(false); }} 
+          onSubmit={handleCreateTask} 
           onCancel={() => setIsModalOpen(false)} 
-          projects={[{id: 1, name: 'Alpha'}, {id: 2, name: 'Beta'}]}
-          users={[{id: 1, firstName: 'Alice', lastName: 'Smith'}, {id: 2, firstName: 'Bob', lastName: 'Jones'}]}
+          projects={projects} 
+          users={users} 
         />
       </Modal>
     </div>

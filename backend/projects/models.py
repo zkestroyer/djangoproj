@@ -20,7 +20,7 @@ class Project(models.Model):
     
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True)
-    company = models.ForeignKey('companies.Company', on_delete=models.CASCADE, related_name='projects')
+    company = models.ForeignKey('companies.Company', on_delete=models.CASCADE, null=True, blank=True, related_name='projects')
     team = models.ForeignKey('teams.Team', on_delete=models.SET_NULL, null=True, blank=True, related_name='projects')
     start_date = models.DateField(null=True, blank=True)
     end_date = models.DateField(null=True, blank=True)

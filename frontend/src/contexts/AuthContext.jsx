@@ -63,7 +63,14 @@ export const AuthProvider = ({ children }) => {
   };
 
   const updateProfile = async (userData) => {
-    const { data } = await apiUpdateProfile(userData);
+    const payload = {
+      first_name: userData.firstName,
+      last_name: userData.lastName,
+      email: userData.email,
+      phone: userData.phone,
+      bio: userData.bio,
+    };
+    const { data } = await apiUpdateProfile(payload);
     setUser(data);
     return data;
   };

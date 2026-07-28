@@ -7,8 +7,23 @@ from .serializers import ProjectSerializer, ProjectListSerializer, ProjectCreate
 from accounts.permissions import IsProjectManager, IsDeveloper
 
 class ProjectViewSet(viewsets.ModelViewSet):
-    queryset = Project.objects.all()
     permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.role == 'super_admin':
+            return Project.objects.all()
+        elif user.role == 'project_manager':
+            return Project.objects.filter(company=user.company)
+        elif user.role == 'team_lead':
+            # View projects assigned to their team or they manage
+            return Project.objects.filter(team__manager=user)
+        elif user.role == 'developer':
+            # See projects where they have assigned tasks
+            return Project.objects.filter(tasks__assigned_to=user).distinct()
+        elif user.role == 'client':
+            return Project.objects.filter(client=user)
+        return Project.objects.none()
 
     def get_serializer_class(self):
         if self.action == 'list':
@@ -18,7 +33,7 @@ class ProjectViewSet(viewsets.ModelViewSet):
         return ProjectSerializer
 
     def perform_create(self, serializer):
-        serializer.save(created_by=self.request.user)
+        serializer.save(created_by=self.request.user, company=self.request.user.company)
 
     def perform_destroy(self, instance):
         instance.soft_delete()

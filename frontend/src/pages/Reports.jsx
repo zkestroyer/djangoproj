@@ -1,25 +1,87 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { MdDownload } from 'react-icons/md';
 import Button from '../components/Common/Button';
 import Card from '../components/Common/Card';
 import ProjectChart from '../components/Dashboard/ProjectChart';
 import TaskPieChart from '../components/Dashboard/TaskPieChart';
+import LoadingSkeleton from '../components/Common/LoadingSkeleton';
+import Table from '../components/Common/Table';
+import StatusBadge from '../components/Common/StatusBadge';
+import PriorityBadge from '../components/Common/PriorityBadge';
+import { getTasks } from '../api/tasks';
+import { getProjects } from '../api/projects';
 import './Reports.css';
 
 const Reports = () => {
   const [reportType, setReportType] = useState('projects'); // 'projects' | 'tasks' | 'teams'
+  const [tasks, setTasks] = useState([]);
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const projectData = [
-    { name: 'Alpha', count: 12 },
-    { name: 'Beta', count: 19 },
-    { name: 'Gamma', count: 8 },
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+      const [tRes, pRes] = await Promise.all([getTasks(), getProjects()]);
+      setTasks(tRes.data.results || tRes.data);
+      setProjects(pRes.data.results || pRes.data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const projectData = useMemo(() => {
+    const counts = {};
+    tasks.forEach(t => {
+      if (t.project) {
+        counts[t.project] = (counts[t.project] || 0) + 1;
+      }
+    });
+    return projects.map(p => ({
+      name: p.name,
+      count: counts[p.id] || 0
+    }));
+  }, [tasks, projects]);
+
+  const taskData = useMemo(() => {
+    const counts = { pending: 0, in_progress: 0, testing: 0, completed: 0 };
+    tasks.forEach(t => {
+      if (counts[t.status] !== undefined) counts[t.status]++;
+    });
+    return [
+      { name: 'Pending', value: counts.pending },
+      { name: 'In Progress', value: counts.in_progress },
+      { name: 'Testing', value: counts.testing },
+      { name: 'Completed', value: counts.completed }
+    ].filter(i => i.value > 0);
+  }, [tasks]);
+
+  const projectColumns = [
+    { label: 'Project Name', key: 'name' },
+    { label: 'Status', key: 'status', render: (row) => <StatusBadge status={row.status} /> },
+    { label: 'Progress', key: 'progress', render: (row) => `${row.progress || 0}%` },
+    { label: 'Due Date', key: 'end_date' }
   ];
 
-  const taskData = [
-    { name: 'Pending', value: 40 },
-    { name: 'In Progress', value: 30 },
-    { name: 'Completed', value: 58 },
+  const taskColumns = [
+    { label: 'Task Title', key: 'title' },
+    { label: 'Status', key: 'status', render: (row) => <StatusBadge status={row.status} /> },
+    { label: 'Priority', key: 'priority', render: (row) => <PriorityBadge priority={row.priority} /> },
+    { label: 'Due Date', key: 'due_date' }
   ];
+
+  if (loading) {
+    return (
+      <div className="page-layout">
+        <LoadingSkeleton variant="card" />
+      </div>
+    );
+  }
 
   return (
     <div className="page-layout">
@@ -57,7 +119,7 @@ const Reports = () => {
               </div>
             </Card>
             <Card title="Project Summary Data">
-              <p>Data table goes here...</p>
+              <Table columns={projectColumns} data={projects} loading={loading} />
             </Card>
           </div>
         )}
@@ -70,7 +132,7 @@ const Reports = () => {
               </div>
             </Card>
             <Card title="Task Summary Data">
-              <p>Data table goes here...</p>
+              <Table columns={taskColumns} data={tasks} loading={loading} />
             </Card>
           </div>
         )}
@@ -79,7 +141,7 @@ const Reports = () => {
           <div className="reports-grid">
             <Card title="Team Performance Metrics" className="report-card">
               <div className="placeholder-view">
-                <p>Team metrics chart goes here.</p>
+                <p>Team metrics will be available once team members log their hours and tasks.</p>
               </div>
             </Card>
           </div>

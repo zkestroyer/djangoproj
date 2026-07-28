@@ -19,7 +19,7 @@ const Login = () => {
     setLoading(true);
     try {
       await login(email, password);
-      toast.success('Login successful');
+      toast.success('Welcome back!');
       navigate('/dashboard');
     } catch (err) {
       toast.error('Invalid credentials');
@@ -29,73 +29,65 @@ const Login = () => {
   };
 
   return (
-    <div className="auth-layout">
-      <div className="auth-brand">
-        <div className="brand-content">
-          <h1 className="brand-title">SPM</h1>
-          <p className="brand-tagline">Smart Project Management</p>
-          <div className="brand-graphics">
-            <div className="graphic-circle"></div>
-            <div className="graphic-circle small"></div>
+    <div className="auth-layout fadeIn">
+      <div className="auth-container glass">
+        <div className="auth-header">
+          <div className="auth-logo">
+            <span className="logo-icon"></span>
+            <h2>SPM</h2>
           </div>
+          <h1>Welcome Back</h1>
+          <p className="auth-subtitle">Enter your credentials to access your workspace</p>
+        </div>
+        
+        <form onSubmit={handleSubmit} className="auth-form">
+          <div className="auth-input-group">
+            <label>Email Address</label>
+            <input 
+              type="email" 
+              value={email} 
+              onChange={(e) => setEmail(e.target.value)} 
+              required 
+              placeholder="name@company.com"
+            />
+          </div>
+          
+          <div className="auth-input-group">
+            <div className="auth-input-label-row">
+              <label>Password</label>
+              <Link to="/forgot-password" className="forgot-link">Forgot password?</Link>
+            </div>
+            <div className="password-input-wrapper">
+              <input 
+                type={showPassword ? 'text' : 'password'} 
+                value={password} 
+                onChange={(e) => setPassword(e.target.value)} 
+                required 
+                placeholder="••••••••"
+              />
+              <button 
+                type="button" 
+                className="toggle-password" 
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <MdVisibilityOff /> : <MdVisibility />}
+              </button>
+            </div>
+          </div>
+          
+          <Button type="submit" variant="primary" size="lg" loading={loading} className="auth-submit-btn">
+            Sign In
+          </Button>
+        </form>
+        
+        <div className="auth-footer">
+          <p>Don't have an account? <Link to="/register">Create an account</Link></p>
         </div>
       </div>
       
-      <div className="auth-form-container">
-        <div className="auth-form-box glass">
-          <h2 className="auth-title">Welcome Back</h2>
-          <p className="auth-subtitle">Sign in to your account</p>
-          
-          <form onSubmit={handleSubmit} className="auth-form">
-            <div className="auth-input-group">
-              <label>Email Address</label>
-              <input 
-                type="email" 
-                value={email} 
-                onChange={(e) => setEmail(e.target.value)} 
-                required 
-                placeholder="you@company.com"
-              />
-            </div>
-            
-            <div className="auth-input-group">
-              <label>Password</label>
-              <div className="password-input-wrapper">
-                <input 
-                  type={showPassword ? 'text' : 'password'} 
-                  value={password} 
-                  onChange={(e) => setPassword(e.target.value)} 
-                  required 
-                  placeholder="••••••••"
-                />
-                <button 
-                  type="button" 
-                  className="toggle-password" 
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? <MdVisibilityOff /> : <MdVisibility />}
-                </button>
-              </div>
-            </div>
-            
-            <div className="auth-options">
-              <label className="remember-me">
-                <input type="checkbox" />
-                <span>Remember me</span>
-              </label>
-              <Link to="/forgot-password" className="forgot-link">Forgot password?</Link>
-            </div>
-            
-            <Button type="submit" variant="primary" size="lg" loading={loading} className="auth-submit-btn">
-              Sign In
-            </Button>
-          </form>
-          
-          <div className="auth-redirect">
-            Don't have an account? <Link to="/register">Register here</Link>
-          </div>
-        </div>
-      </div>
+      {/* Decorative background elements */}
+      <div className="auth-bg-glow"></div>
+      <div className="auth-bg-glow-2"></div>
     </div>
   );
 };

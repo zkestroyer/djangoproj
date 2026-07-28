@@ -1,70 +1,49 @@
-.deadline-container {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.deadline-header {
-  padding: 20px 24px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
-}
-
-.deadline-title {
-  margin: 0;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
 .deadline-list {
-  padding: 16px;
-  overflow-y: auto;
-  flex: 1;
-  max-height: 400px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-12);
+  overflow-y: auto;
+  height: 100%;
 }
 
 .deadline-item {
   display: flex;
   align-items: center;
-  padding: 16px;
-  background: var(--bg-primary);
-  border: 1px solid rgba(0, 0, 0, 0.04);
-  border-radius: var(--radius-md);
+  padding: var(--space-16);
+  background: var(--surface-glass);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-16);
   transition: var(--transition);
-  animation-fill-mode: both;
 }
 
 .deadline-item:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 30px -10px rgba(0,0,0,0.05);
-  border-color: var(--border-light);
+  border-color: var(--border-active);
+  box-shadow: var(--shadow-md);
 }
 
 .deadline-indicator {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  margin-right: 16px;
-  font-size: 1.25rem;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-12);
+  margin-right: var(--space-16);
+  font-size: 20px;
   flex-shrink: 0;
 }
 
 .deadline-content {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
 .deadline-task {
-  margin: 0 0 4px 0;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--text-primary);
+  margin: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -72,20 +51,18 @@
 
 .deadline-project {
   margin: 0;
-  font-size: 0.8rem;
-  color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .deadline-badge {
-  font-size: 0.75rem;
+  font-size: 12px;
   font-weight: 600;
-  padding: 6px 12px;
-  border-radius: var(--radius-xl);
+  padding: var(--space-6) var(--space-12);
+  border-radius: 9999px;
   white-space: nowrap;
-  margin-left: 16px;
+  margin-left: var(--space-16);
 }
 
 /* Status variants */
@@ -101,11 +78,10 @@
 
 .deadline-safe {
   background: rgba(34, 197, 94, 0.1);
-  color: var(--accent);
+  color: var(--success);
 }
 
 .deadline-empty {
   text-align: center;
-  color: var(--text-tertiary);
-  padding: 40px 0;
+  padding: var(--space-40) 0;
 }

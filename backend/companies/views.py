@@ -6,7 +6,11 @@ from accounts.permissions import IsSuperAdmin
 
 class CompanyViewSet(viewsets.ModelViewSet):
     queryset = Company.objects.all()
-    permission_classes = [IsAuthenticated]
+    def get_permissions(self):
+        from rest_framework.permissions import AllowAny, IsAuthenticated
+        if self.action == 'list':
+            return [AllowAny()]
+        return [IsAuthenticated()]
 
     def get_serializer_class(self):
         if self.action == 'list':

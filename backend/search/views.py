@@ -12,9 +12,32 @@ class UniversalSearchView(APIView):
         query = request.query_params.get('q', '')
         if not query:
             return Response({'results': []})
+        user = request.user
+        
+        # Base querysets
+        if user.company:
+            projects_qs = Project.objects.filter(company=user.company, is_deleted=False)
+            tasks_qs = Task.objects.filter(project__company=user.company, is_deleted=False)
+        else:
+            projects_qs = Project.objects.filter(created_by=user, is_deleted=False)
+            tasks_qs = Task.objects.filter(project__created_by=user, is_deleted=False)
+
+        # RBAC
+        if user.role == 'super_admin':
+            projects_qs = Project.objects.filter(is_deleted=False)
+            tasks_qs = Task.objects.filter(is_deleted=False)
+        elif user.role == 'team_lead':
+            projects_qs = projects_qs.filter(team__manager=user)
+            tasks_qs = tasks_qs.filter(project__team__manager=user)
+        elif user.role == 'developer':
+            projects_qs = projects_qs.filter(tasks__assigned_to=user).distinct()
+            tasks_qs = tasks_qs.filter(assigned_to=user)
+        elif user.role == 'client':
+            projects_qs = projects_qs.filter(client=user)
+            tasks_qs = tasks_qs.filter(project__client=user)
             
-        projects = Project.objects.filter(name__icontains=query)
-        tasks = Task.objects.filter(title__icontains=query)
+        projects = projects_qs.filter(name__icontains=query)[:10]
+        tasks = tasks_qs.filter(title__icontains=query)[:10]
         
         results = []
         for p in projects:

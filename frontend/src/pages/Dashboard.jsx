@@ -28,17 +28,20 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [statsData, setStatsData] = useState({ projects: 0, tasks: 0, teams: 0, overdue: 0, project_chart_data: [], task_chart_data: [], upcoming_deadlines: [], top_projects: [] });
   const [recentActivities, setRecentActivities] = useState([]);
+  const [filterDays, setFilterDays] = useState('');
+  const [showFilter, setShowFilter] = useState(false);
   const navigate = useNavigate();
   const { user } = useAuth();
   
   useEffect(() => {
     fetchStats();
-  }, []);
+  }, [filterDays]);
 
   const fetchStats = async () => {
     try {
+      setLoading(true);
       const { getStats } = await import('../api/dashboard');
-      const res = await getStats();
+      const res = await getStats(filterDays);
       const data = res.data;
       
       setStatsData({
@@ -67,7 +70,6 @@ const Dashboard = () => {
   ];
 
   const projectData = statsData?.project_chart_data || [];
-
   const taskData = statsData?.task_chart_data || [];
 
   const activities = recentActivities.length > 0 ? recentActivities.map((act, i) => ({
@@ -79,10 +81,9 @@ const Dashboard = () => {
   })) : [];
 
   const deadlines = statsData?.upcoming_deadlines || [];
-
   const topProjects = statsData?.top_projects || [];
 
-  if (loading) {
+  if (loading && !statsData.projects) {
     return (
       <div className="dashboard-layout">
         <div className="bento-grid">
@@ -107,12 +108,21 @@ const Dashboard = () => {
         <div className="dashboard-actions">
           <button className="btn btn-secondary">
             <CalendarIcon size={16} />
-            May 12 - May 19, 2025
+            {filterDays === '7' ? 'Last 7 Days' : filterDays === '30' ? 'Last 30 Days' : 'All Time'}
           </button>
-          <button className="btn btn-secondary">
-            <Filter size={16} />
-            Filter
-          </button>
+          <div style={{ position: 'relative' }}>
+            <button className="btn btn-secondary" onClick={() => setShowFilter(!showFilter)}>
+              <Filter size={16} />
+              Filter
+            </button>
+            {showFilter && (
+              <div className="dropdown-menu" style={{ position: 'absolute', right: 0, top: '40px', zIndex: 10 }}>
+                <button onClick={() => { setFilterDays('7'); setShowFilter(false); }}>Last 7 Days</button>
+                <button onClick={() => { setFilterDays('30'); setShowFilter(false); }}>Last 30 Days</button>
+                <button onClick={() => { setFilterDays(''); setShowFilter(false); }}>All Time</button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

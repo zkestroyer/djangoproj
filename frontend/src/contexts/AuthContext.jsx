@@ -51,26 +51,16 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (userData) => {
-    const payload = {
-      email: userData.email,
-      password: userData.password,
-      first_name: userData.firstName,
-      last_name: userData.lastName,
-      role: userData.role,
-    };
-    await apiRegister(payload);
+    // userData already contains exactly what we need depending on flow
+    await apiRegister(userData);
+    // Don't auto-login if employee, as they need approval.
+    // If admin, they are approved immediately.
+    // Let's just try logging in; if it fails due to pending approval, the UI will catch it.
     await login(userData.email, userData.password);
   };
 
   const updateProfile = async (userData) => {
-    const payload = {
-      first_name: userData.firstName,
-      last_name: userData.lastName,
-      email: userData.email,
-      phone: userData.phone,
-      bio: userData.bio,
-    };
-    const { data } = await apiUpdateProfile(payload);
+    const { data } = await apiUpdateProfile(userData);
     setUser(data);
     return data;
   };

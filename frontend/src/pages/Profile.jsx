@@ -37,9 +37,18 @@ const Profile = () => {
     if (passwords.new !== passwords.confirm) {
       return toast.error('Passwords do not match');
     }
-    // Simulate password change
-    toast.success('Password changed successfully');
-    setPasswords({ current: '', new: '', confirm: '' });
+    
+    try {
+      const { changePassword } = await import('../api/auth');
+      await changePassword({ 
+        old_password: passwords.current, 
+        new_password: passwords.new 
+      });
+      toast.success('Password changed successfully');
+      setPasswords({ current: '', new: '', confirm: '' });
+    } catch (err) {
+      toast.error('Failed to change password. Please check your current password.');
+    }
   };
 
   return (

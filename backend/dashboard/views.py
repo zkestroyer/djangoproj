@@ -45,6 +45,14 @@ class DashboardStatsView(APIView):
 
         today = timezone.now().date()
         
+        days_param = request.query_params.get('days')
+        if days_param and days_param.isdigit():
+            days = int(days_param)
+            cutoff_date = today - timedelta(days=days)
+            projects_qs = projects_qs.filter(created_at__date__gte=cutoff_date)
+            tasks_qs = tasks_qs.filter(created_at__date__gte=cutoff_date)
+            teams_qs = teams_qs.filter(created_at__date__gte=cutoff_date)
+            activities_qs = activities_qs.filter(created_at__date__gte=cutoff_date)
         # 1. Base Stats
         projects_count = projects_qs.count()
         tasks_count = tasks_qs.count()
